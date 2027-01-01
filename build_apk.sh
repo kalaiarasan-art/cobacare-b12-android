@@ -11,7 +11,7 @@ OUT_DIR="$ROOT/apk"
 KEYSTORE="$BUILD/cobacare-release.jks"
 APK_UNSIGNED="$BUILD/app-unsigned.apk"
 APK_ALIGNED="$BUILD/app-aligned.apk"
-APK_FINAL="$OUT_DIR/CobaCare-B12-v1.0.0.apk"
+APK_FINAL="$OUT_DIR/CobaCare-B12-v1.0.1.apk"
 
 rm -rf "$BUILD"
 mkdir -p "$BUILD/res-compiled" "$BUILD/gen" "$BUILD/classes" "$BUILD/dex" "$OUT_DIR"

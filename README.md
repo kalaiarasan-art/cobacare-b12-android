@@ -1,30 +1,34 @@
 # CobaCare B12 — Android App (EN / தமிழ்)
 
-Clean, **100% offline** Android clinical dashboard for **Vitamin B12** reference designed for **nurses, nursing students, and medical staff in India** — in **English**, **தமிழ் (Tamil)**, and **Bilingual (EN + த)** mode.
+Clean, **100% offline**, **ad-free** Android clinical dashboard for **Vitamin B12** reference designed for **nurses, nursing students, and medical staff in India** — in **English**, **தமிழ் (Tamil)**, and **Bilingual (EN + த)** mode.
 
 ## 📲 Download & Install on Android Phone (No Computer Needed)
 
-1. Open the **Releases** section on the right (or tap `apk/CobaCare-B12-v1.0.0.apk` → **Download**).
-2. Download **`CobaCare-B12-v1.0.0.apk`**.
-3. Open the downloaded file on your Android phone.
-4. If prompted, tap **Settings → Allow from this source**, then tap **Install**.
-5. Launch **CobaCare B12** — works completely offline (Android 7.0+ through Android 16).
+1. Tap **[Download CobaCare-B12-v1.0.1.apk](https://raw.githubusercontent.com/kalaiarasan-art/cobacare-b12-android/main/apk/CobaCare-B12-v1.0.1.apk)** (or open the **Releases** page on the right).
+2. Open the downloaded **`CobaCare-B12-v1.0.1.apk`** file on your Android phone.
+3. If prompted, tap **Settings → Allow from this source**, then tap **Install**. *(If you already installed v1.0.0, uninstall it once first — v1.0.1 uses a persistent signing key so future updates install smoothly over it.)*
+4. Launch **CobaCare B12** — works completely offline on Android 7.0 through Android 16.
 
-## ✨ Key Features
+## ✨ What's New in v1.0.1
 
-- **Ultra-Clean Mobile UI** — Bottom navigation bar (`Home`, `Lab`, `Triage`, `Diet`, `More`), dark mode, large touch targets, and instant `EN` | `த` | `EN+த` switching.
-- **Lab Interpreter & Unit Converter** — Total B12 (`pg/mL ↔ pmol/L`), Active B12 (HoloTC), MMA (renal confounder flag), Homocysteine, MCV, WHO Hb, N₂O exposure warning, and **one-tap WhatsApp / Share SBAR handoff note**.
-- **Neuro & SCD Triage + IM Safety Checklist** — Romberg, Babinski, vibration loss, anemia & drug risks, plus an 8-step nurse IM injection safety checklist (`K⁺` watch, no IV bolus, no folic acid alone).
-- **Dosing Protocols & Recovery Timeline** — Hydroxocobalamin IM (NICE/Medsafe), Cyanocobalamin IM (CIMS India/StatPearls), and Oral options.
-- **Drug Interactions** — Highlights **Metformin + PPI**, H2 blockers, Nitrous Oxide, Folic Acid masking, Colchicine, and Neomycin.
-- **Indian & Tamil Diet Planner** — Daily B12 tracker vs **ICMR-NIN 2020 RDA** with English + Tamil food names (USDA FoodData Central; notes IFCT 2017 limitation, Paneer estimate, liver pregnancy warning, and ghee = `0 µg` myth).
-- **Printable Patient Handout** — Native Android Print / Save-as-PDF sheet in English, Tamil, or bilingual mode.
-- **Medical Ad Revenue Hub (`₹ INR`)** — Toggleable ethical `SPONSORED` ad slots + INR revenue calculator for diagnostic lab & CME sponsors.
+- **Fixed Top & Bottom System Bar Overlap (Android 15/16 Edge-to-Edge):** Proper native `WindowInsets` padding keeps the status bar (`clock / 5G / battery`), notch/cutout, and bottom 3-button navigation bar (`◀ ○ ≡`) completely separated from the app header, bottom tab bar, and slide-up menu sheet so every button is 100% readable and tappable.
+- **Crisp System Bar Icons:** Light mode uses crisp dark status/nav bar icons on solid white; dark mode switches to crisp light icons on dark navy.
+- **Clean & Ad-Free UI:** Removed all placeholder sponsor banners and the Ad Revenue calculator screen so clinicians get a distraction-free medical tool. Ready to integrate Google AdMob or direct medical sponsors cleanly in a future release when partnerships are ready.
 
-## 🏥 Medical & Privacy Note
+## 🩺 Core Clinical Modules
 
-- **100% Offline & Private:** Requires **zero** dangerous permissions (no camera, contacts, location, or network tracking). All entered lab values stay strictly on your device.
-- **Educational Disclaimer:** Designed as a clinical reference aid for qualified healthcare professionals and nursing education. Always verify with lab-specific reference intervals, institutional protocols, and physician prescriptions.
+- **Home** — ICMR-NIN 2020 RDA, NICE NG239 ranges, CNNS 2019 adolescent stat, and 4 critical nursing safety rules.
+- **Lab Check** — Total B12 (`pg/mL ↔ pmol/L`), Active B12 (HoloTC), MMA (renal confounder flag), Homocysteine, MCV, WHO Hb, N₂O warning, and **one-tap WhatsApp / Share SBAR handoff note**.
+- **Triage & IM Safety** — Romberg, Babinski, vibration loss, anemia & drug risks + 8-step nurse IM injection safety checklist (`K⁺` watch, no IV bolus, no folic acid alone).
+- **Diet & Food** — Daily B12 tracker vs **ICMR-NIN 2020 RDA** with English + Tamil food names (USDA FoodData Central; notes IFCT 2017 limitation, Paneer estimate, liver pregnancy warning, and ghee = `0 µg` myth).
+- **Dosing Protocols** — Hydroxocobalamin IM (NICE/Medsafe), Cyanocobalamin IM (CIMS India/StatPearls), Oral options & recovery timeline.
+- **Drug Alerts** — Highlights **Metformin + PPI**, H2 blockers, Nitrous Oxide, Folic Acid masking, Colchicine, and Neomycin.
+- **Patient Sheet** — Native Android Print / Save-as-PDF handout in English, Tamil, or bilingual mode.
+
+## 🏥 Privacy & Medical Disclaimer
+
+- **100% Offline & Private:** Zero dangerous permissions (no camera, contacts, location, or network tracking). All entered lab values stay strictly on your device.
+- **Educational Disclaimer:** Reference aid for qualified healthcare professionals and nursing education. Always verify with lab-specific reference intervals, institutional protocols, and physician prescriptions.
 
 ## 🛠 Rebuild APK (Developers)
 

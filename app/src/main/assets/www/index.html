@@ -126,8 +126,8 @@
     height: var(--header-h);
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    padding: 0 14px;
-    display: flex; align-items: center; gap: 10px;
+    padding: 0 12px;
+    display: flex; align-items: center; gap: 8px;
   }
   .topbar-logo { display: flex; align-items: center; gap: 8px; }
   .topbar-title-wrap { flex: 1; min-width: 0; }
@@ -199,7 +199,7 @@
     box-shadow: var(--shadow-lg);
     transform: translateY(105%);
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    max-width: 600px; margin: 0 auto;
+    max-width: 600px; max-height: 85vh; overflow-y: auto; margin: 0 auto;
   }
   .sheet.show { transform: translateY(0); }
   .sheet-grab { width: 40px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 0 auto 14px; }
@@ -425,15 +425,6 @@
   td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
   tr:last-child td { border-bottom: 0; }
 
-  /* Clean Slim Sponsor Card */
-  .ad-card {
-    background: var(--surface); border: 1px dashed var(--border-strong);
-    border-radius: var(--r); padding: 12px 14px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    margin-top: 10px;
-  }
-  .ad-card.hidden-ads { display: none !important; }
-  .ad-tag { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; color: var(--soft); background: var(--surface-2); padding: 2px 6px; border-radius: 4px; display: inline-block; margin-bottom: 3px; }
 
   /* SBAR */
   .sbar {
@@ -497,7 +488,7 @@
   }
   @media print {
     body { background: #fff !important; color: #000 !important; }
-    .rail, .topbar, .bnav, .no-print, .ad-card, .toast, .sheet, .sheet-backdrop { display: none !important; }
+    .rail, .topbar, .bnav, .no-print, .toast, .sheet, .sheet-backdrop { display: none !important; }
     .main { margin-left: 0 !important; }
     .content { padding: 0 !important; max-width: 100% !important; }
     .view { display: none !important; }
@@ -524,7 +515,6 @@
       <button class="rail-btn" data-go="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9L8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5"/><path d="M18 2l4 4"/></svg><span data-i="nProto">Dosing Protocols</span></button>
       <button class="rail-btn" data-go="drugs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M9.2 9.2l5.6 5.6"/></svg><span data-i="nDrugs">Drug Alerts</span></button>
       <button class="rail-btn" data-go="handout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/></svg><span data-i="nHandout">Patient Sheet</span></button>
-      <button class="rail-btn" data-go="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span data-i="nAds">Ad Revenue ₹</span></button>
       <button class="rail-btn" data-go="sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i="nSources">Sources</span></button>
     </nav>
     <div class="rail-foot">ICMR-NIN 2020 · NICE NG239<br/>Offline-ready · Privacy-first</div>
@@ -637,14 +627,6 @@
           </div>
         </div>
 
-        <div class="ad-card ad-managed">
-          <div>
-            <span class="ad-tag">SPONSORED</span>
-            <div style="font-size:12.5px;font-weight:700;" data-i="adHomeT">Diagnostic Lab Partner Slot</div>
-            <div style="font-size:11px;color:var(--soft);" data-i="adHomeS">Active B12 (HoloTC) &amp; MMA panels · Nursing CME</div>
-          </div>
-          <button class="btn btn-sm btn-soft" onclick="go('ads')" data-i="adBtn">Manage ₹</button>
-        </div>
       </section>
 
       <!-- LAB INTERPRETER -->
@@ -855,32 +837,6 @@
         <div class="sheet-paper" id="handoutBox"></div>
       </section>
 
-      <!-- MEDICAL AD REVENUE -->
-      <section class="view" id="v-ads">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title" data-i="adCalcT">Revenue Estimator (₹ INR)</div>
-              <div class="card-sub" data-i="adCalcS">Ethical diagnostic labs, CME &amp; medical ads</div>
-            </div>
-            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;">
-              <input type="checkbox" id="adToggle" checked style="accent-color:var(--primary);width:17px;height:17px;" />
-              <span data-i="showAds">Show Ads</span>
-            </label>
-          </div>
-          <div class="slider-row"><div class="slider-head"><span data-i="mUsers">Active Nurses / Month</span><span class="mono" id="vMau">15,000</span></div><input type="range" id="rMau" min="1000" max="100000" step="1000" value="15000" /></div>
-          <div class="slider-row"><div class="slider-head"><span data-i="mPv">Views / User / Month</span><span class="mono" id="vPv">8</span></div><input type="range" id="rPv" min="2" max="25" step="1" value="8" /></div>
-          <div class="slider-row"><div class="slider-head"><span>Medical CPM (₹ / 1,000)</span><span class="mono" id="vCpm">₹180</span></div><input type="range" id="rCpm" min="40" max="600" step="10" value="180" /></div>
-          <div class="slider-row"><div class="slider-head"><span data-i="mSp">Direct Sponsors (₹15k/mo)</span><span class="mono" id="vSp">2</span></div><input type="range" id="rSp" min="0" max="8" step="1" value="2" /></div>
-          <div class="stat-grid" style="margin-bottom:8px;">
-            <div class="stat"><div class="stat-lbl">Impressions</div><div class="stat-val mono" style="font-size:19px;" id="outImp">1,20,000</div><div class="stat-sub">75% billed</div></div>
-            <div class="stat"><div class="stat-lbl">Display Rev</div><div class="stat-val mono" style="font-size:19px;" id="outDisp">₹16,200</div><div class="stat-sub">Ad network</div></div>
-            <div class="stat accent" style="grid-column:1/-1;"><div class="stat-lbl">Estimated Monthly Total</div><div class="stat-val mono" id="outTot">₹46,200</div><div class="stat-sub" id="outYr">≈ ₹5,54,400 / year</div></div>
-          </div>
-          <div class="note ok"><strong data-i="ethT">Ethical Ad Rules</strong><span data-i="ethS">Always label ads <b>SPONSORED</b>. Never place ads inside drug dosing, red flags, lab alerts, or printed patient sheets.</span></div>
-        </div>
-      </section>
-
       <!-- SOURCES -->
       <section class="view" id="v-sources">
         <div class="card">
@@ -941,7 +897,6 @@
     <button class="menu-row" data-go="protocols"><div class="row-ico info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9L8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5"/></svg></div><div class="row-body"><strong data-i="nProto">Dosing Protocols</strong><span>Hydroxocobalamin · Cyanocobalamin · Oral</span></div><span class="chev">›</span></button>
     <button class="menu-row" data-go="drugs"><div class="row-ico warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/></svg></div><div class="row-body"><strong data-i="nDrugs">Drug Alerts</strong><span>Metformin, PPI, N₂O, Folate</span></div><span class="chev">›</span></button>
     <button class="menu-row" data-go="handout"><div class="row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/></svg></div><div class="row-body"><strong data-i="nHandout">Patient Sheet</strong><span>Printable EN / தமிழ் PDF</span></div><span class="chev">›</span></button>
-    <button class="menu-row" data-go="ads"><div class="row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="row-body"><strong data-i="nAds">Ad Revenue ₹</strong><span>Sponsor slots &amp; INR calculator</span></div><span class="chev">›</span></button>
     <button class="menu-row" data-go="sources"><div class="row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></div><div class="row-body"><strong data-i="nSources">Sources &amp; Safety</strong><span>ICMR-NIN · NICE NG239 · Disclaimer</span></div><span class="chev">›</span></button>
   </div>
 </div>
@@ -964,7 +919,7 @@
     nHome: ['Home', 'முகப்பு'], nLab: ['Lab Check', 'ஆய்வகம்'], nCheck: ['Triage & IM', 'அறிகுறி & IM'],
     nDiet: ['Diet & Food', 'உணவுத் திட்டம்'], nProto: ['Dosing Protocols', 'சிகிச்சை அளவு'],
     nDrugs: ['Drug Alerts', 'மருந்து எச்சரிக்கை'], nHandout: ['Patient Sheet', 'நோயாளித் தாள்'],
-    nAds: ['Ad Revenue ₹', 'விளம்பர வருவாய்'], nSources: ['Sources', 'ஆதாரங்கள்'],
+    nSources: ['Sources', 'ஆதாரங்கள்'],
     bLab: ['Lab', 'ஆய்வகம்'], bCheck: ['Triage', 'சரிபார்ப்பு'], bDiet: ['Diet', 'உணவு'], bMore: ['More', 'மேலும்'],
     moreTitle: ['More Clinical Tools', 'மேலும் மருத்துவ கருவிகள்'],
     titles: {
@@ -975,7 +930,6 @@
       protocols: ['Dosing Protocols', 'சிகிச்சை அளவுகள்'],
       drugs: ['Drug Interactions', 'மருந்து இடைவினைகள்'],
       handout: ['Patient Handout', 'நோயாளித் தாள்'],
-      ads: ['Medical Ad Hub', 'விளம்பர வருவாய்'],
       sources: ['Sources & Safety', 'ஆதாரங்கள்'],
     },
     heroTitle: ['Vitamin B12 Clinical Guide', 'வைட்டமின் B12 மருத்துவ வழிகாட்டி'],
@@ -1000,7 +954,6 @@
     r2t: ['Monitor K⁺ (Days 1–3)', 'K⁺ கண்காணிப்பு (நாள் 1–3)'], r2s: ['Hypokalemia risk in severe megaloblastic anemia.', 'தீவிர இரத்த சோகையில் பொட்டாசியம் குறையும்.'],
     r3t: ['IM Only — No IV Bolus', 'IM மட்டும் — IV வேண்டாம்'], r3s: ['Routine IV cobalamin is lost quickly in urine.', 'IV மருந்து சிறுநீரில் வெளியேறிவிடும்.'],
     r4t: ['Ask About N₂O Exposure', 'N₂O வாயு வரலாறு கேட்கவும்'], r4s: ['Total B12 can look normal — check Homocysteine.', 'B12 இயல்பாக தோன்றலாம் — Hcy பரிசோதிக்கவும்.'],
-    adHomeT: ['Diagnostic Lab Partner Slot', 'ஆய்வக கூட்டாளர் விளம்பரம்'], adHomeS: ['Active B12 (HoloTC) & MMA panels · Nursing CME', 'Active B12 & MMA பரிசோதனைகள்'], adBtn: ['Manage ₹', 'நிர்வகி ₹'],
     labT: ['Enter Lab Values', 'ஆய்வக மதிப்புகள்'], btnSample: ['Sample', 'மாதிரி'], btnClear: ['Clear', 'அழி'],
     lblB12: ['Total Serum B12', 'மொத்த சீரம் B12'],
     renalT: ['Renal Impairment (↑ Creatinine)', 'சிறுநீரகக் குறைபாடு'], renalS: ['MMA may be falsely elevated', 'MMA தவறாக உயரலாம்'],
@@ -1018,9 +971,6 @@
     comboS: ['Both reduce B12 uptake through different mechanisms. Monitor serum B12 annually in Indian diabetic patients.', 'இரண்டும் சேர்ந்து B12 குறைக்கும். ஆண்டுக்கு ஒருமுறை B12 பரிசோதிக்கவும்.'],
     handT: ['Patient Counseling Sheet', 'நோயாளி ஆலோசனைத் தாள்'], handS: ['Switch EN / த / EN+த above, then print or save PDF', 'EN / த மாற்றி அச்சிடு அல்லது PDF சேமி'],
     btnPrint: ['Print / Save PDF', 'அச்சு / PDF'],
-    adCalcT: ['Revenue Estimator (₹ INR)', 'வருவாய் கணிப்பான் (₹ INR)'], adCalcS: ['Ethical diagnostic labs, CME & medical ads', 'நெறிமுறை மருத்துவ விளம்பர திட்டம்'],
-    showAds: ['Show Ads', 'விளம்பரம்'], mUsers: ['Active Nurses / Month', 'மாதாந்திர செவிலியர்கள்'], mPv: ['Views / User / Month', 'பார்வைகள் / நபர்'], mSp: ['Direct Sponsors (₹15k/mo)', 'நேரடி கூட்டாளர்கள் (₹15k)'],
-    ethT: ['Ethical Ad Rules', 'விளம்பர நெறிமுறை'], ethS: ['Always label ads <b>SPONSORED</b>. Never place ads inside drug dosing, red flags, lab alerts, or printed patient sheets.', 'விளம்பரங்களை <b>SPONSORED</b> எனக் குறி. மருந்து அளவு/எச்சரிக்கைக்குள் வைக்கக்கூடாது.'],
     srcT: ['Verified Clinical Sources', 'சரிபார்க்கப்பட்ட ஆதாரங்கள்'],
     discT: ['Medical Disclaimer', 'மருத்துவ அறிவிப்பு'], discS: ['For qualified healthcare professionals and nursing education. Not a substitute for physician judgment, hospital protocols, or lab-specific reference intervals. All entered data stays offline on your phone.', 'செவிலியர் மற்றும் மருத்துவ கல்விக்கான குறிப்பு மட்டுமே. தரவுகள் அனைத்தும் உங்கள் மொபைலிலேயே ஆஃப்லைனில் இருக்கும்.'],
   };
@@ -1064,7 +1014,7 @@
     openSheet(false);
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `v-${sec}`));
     document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-go') === sec));
-    const isMore = ['protocols','drugs','handout','ads','sources'].includes(sec);
+    const isMore = ['protocols','drugs','handout','sources'].includes(sec);
     document.querySelectorAll('.bnav-btn').forEach(b => {
       const g = b.getAttribute('data-go');
       b.classList.toggle('active', g === sec || (!g && isMore));
@@ -1403,27 +1353,7 @@
     else window.print();
   });
 
-  // ---------------- AD CALC ----------------
-  function updAds() {
-    const mau = +document.getElementById('rMau').value, pv = +document.getElementById('rPv').value;
-    const cpm = +document.getElementById('rCpm').value, sp = +document.getElementById('rSp').value;
-    const imp = mau * pv, disp = Math.round((imp * 0.75 / 1000) * cpm), tot = disp + sp * 15000;
-    document.getElementById('vMau').textContent = mau.toLocaleString('en-IN');
-    document.getElementById('vPv').textContent = pv;
-    document.getElementById('vCpm').textContent = `₹${cpm}`;
-    document.getElementById('vSp').textContent = sp;
-    document.getElementById('outImp').textContent = imp.toLocaleString('en-IN');
-    document.getElementById('outDisp').textContent = `₹${disp.toLocaleString('en-IN')}`;
-    document.getElementById('outTot').textContent = `₹${tot.toLocaleString('en-IN')}`;
-    document.getElementById('outYr').textContent = `≈ ₹${(tot * 12).toLocaleString('en-IN')} / year`;
-  }
-  ['rMau','rPv','rCpm','rSp'].forEach(i => document.getElementById(i).addEventListener('input', updAds));
-  document.getElementById('adToggle').addEventListener('change', e => {
-    document.querySelectorAll('.ad-managed').forEach(x => x.classList.toggle('hidden-ads', !e.target.checked));
-  });
-
   applyLang();
-  updAds();
 })();
 </script>
 </body>

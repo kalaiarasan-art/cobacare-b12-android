@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#FFFFFF" />
+<title>CobaCare B12</title>
+<style>
+  :root {
+    --bg: #F4F7F9;
+    --surface: #FFFFFF;
+    --surface-2: #F0F4F7;
+    --border: #E4EAF0;
+    --border-strong: #CDD7E1;
+    --text: #0F172A;
+    --muted: #526275;
+    --soft: #7A8A9E;
+    --primary: #0D736B;
+    --primary-2: #0A5D57;
+    --primary-soft: #E6F4F2;
+    --primary-ink: #0B5E58;
+    --ok: #057A55;
+    --ok-soft: #E8F7F1;
+    --warn: #A16207;
+    --warn-soft: #FEF6E4;
+    --danger: #C81E1E;
+    --danger-soft: #FDECEC;
+    --info: #1E40AF;
+    --info-soft: #EBF2FE;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+    --r: 16px;
+    --r-sm: 12px;
+    --header-h: 58px;
+    --bnav-h: 64px;
+    --rail-w: 236px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #08101A;
+    --surface: #101B29;
+    --surface-2: #162436;
+    --border: #1E3148;
+    --border-strong: #2D4562;
+    --text: #EAF0F6;
+    --muted: #9FB2C7;
+    --soft: #7389A3;
+    --primary: #2DD4BF;
+    --primary-2: #5EEAD4;
+    --primary-soft: rgba(45, 212, 191, 0.13);
+    --primary-ink: #5EEAD4;
+    --ok: #34D399;
+    --ok-soft: rgba(16, 185, 129, 0.14);
+    --warn: #FBBF24;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --danger: #F87171;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --info: #60A5FA;
+    --info-soft: rgba(59, 130, 246, 0.14);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Noto Sans Tamil', 'Roboto', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overscroll-behavior-y: contain;
+  }
+
+  .mono { font-family: ui-monospace, 'Roboto Mono', Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .ta { font-family: 'Noto Sans Tamil', system-ui, sans-serif; }
+
+  /* SHELL */
+  .shell { display: flex; min-height: 100vh; }
+
+  /* Desktop Left Rail (hidden on mobile) */
+  .rail {
+    display: none;
+    width: var(--rail-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    flex-direction: column;
+    padding: 16px 12px;
+    z-index: 40;
+  }
+  .rail-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--primary); color: #fff;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 12px; letter-spacing: -0.03em;
+    flex-shrink: 0;
+  }
+  [data-theme="dark"] .logo-mark { color: #042F2E; }
+  .rail-brand strong { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; display: block; line-height: 1.15; }
+  .rail-brand span { font-size: 11px; color: var(--soft); }
+  .rail-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+  .rail-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--soft); padding: 12px 10px 4px; }
+  .rail-btn {
+    border: 0; background: transparent; color: var(--muted);
+    font: inherit; font-size: 13.5px; font-weight: 600;
+    padding: 9px 11px; border-radius: 10px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; text-align: left;
+    transition: background 0.14s, color 0.14s;
+  }
+  .rail-btn:hover { background: var(--surface-2); color: var(--text); }
+  .rail-btn.active { background: var(--primary-soft); color: var(--primary-ink); }
+  .rail-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .rail-foot { font-size: 10.5px; color: var(--soft); padding: 10px 10px 0; border-top: 1px solid var(--border); line-height: 1.4; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  /* Clean Minimal Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    height: var(--header-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .topbar-logo { display: flex; align-items: center; gap: 8px; }
+  .topbar-title-wrap { flex: 1; min-width: 0; }
+  .topbar-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .seg-lang {
+    display: flex; background: var(--surface-2);
+    border-radius: 999px; padding: 3px; gap: 1px; flex-shrink: 0;
+  }
+  .lang-btn {
+    border: 0; background: transparent; color: var(--muted);
+    font: inherit; font-size: 11px; font-weight: 700;
+    padding: 5px 8px; border-radius: 999px; cursor: pointer;
+    min-width: 30px; transition: all 0.14s;
+  }
+  .lang-btn.active { background: var(--surface); color: var(--primary-ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); display: grid; place-items: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .icon-btn:active { background: var(--surface-2); }
+
+  /* CONTENT */
+  .content {
+    padding: 16px 14px calc(var(--bnav-h) + 28px);
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .view { display: none; animation: up 0.18s ease; }
+  .view.active { display: block; }
+  @keyframes up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Mobile Bottom Nav */
+  .bnav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    height: var(--bnav-h);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+  .bnav-btn {
+    border: 0; background: transparent; color: var(--soft);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; font: inherit; font-size: 10.5px; font-weight: 700;
+    cursor: pointer; border-radius: 12px; position: relative;
+  }
+  .bnav-btn svg { width: 21px; height: 21px; stroke-width: 2; }
+  .bnav-btn.active { color: var(--primary-ink); }
+  .bnav-btn.active::before {
+    content: ""; position: absolute; top: 3px; width: 42px; height: 28px;
+    border-radius: 999px; background: var(--primary-soft); z-index: -1;
+  }
+
+  /* More Bottom Sheet */
+  .sheet-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+    z-index: 60; backdrop-filter: blur(2px);
+  }
+  .sheet-backdrop.show { display: block; }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 65;
+    background: var(--surface);
+    border-radius: 22px 22px 0 0;
+    padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+    box-shadow: var(--shadow-lg);
+    transform: translateY(105%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    max-width: 600px; margin: 0 auto;
+  }
+  .sheet.show { transform: translateY(0); }
+  .sheet-grab { width: 40px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 0 auto 14px; }
+  .sheet-title { font-size: 13px; font-weight: 800; color: var(--soft); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 6px 8px; }
+
+  /* CLEAN UI PRIMITIVES */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .card-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.015em; }
+  .card-sub { font-size: 12px; color: var(--soft); margin-top: 1px; }
+
+  .sec-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--soft); margin: 16px 2px 8px; }
+
+  /* Home Hero */
+  .hero {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .hero h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.25; }
+  .hero p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .ref-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); font-size: 11px; font-weight: 700;
+    padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  }
+
+  /* 2x2 Clean Stat Grid */
+  .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 13px 14px;
+  }
+  .stat-lbl { font-size: 11px; font-weight: 600; color: var(--soft); }
+  .stat-val { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; margin-top: 3px; line-height: 1.15; }
+  .stat-val small { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .stat-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+  .stat.accent .stat-val { color: var(--primary-ink); }
+  .stat.danger .stat-val { color: var(--danger); }
+  .stat.warn .stat-val { color: var(--warn); }
+
+  /* Clean List Rows (Native Android feel) */
+  .menu-list {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); overflow: hidden; margin-bottom: 12px;
+  }
+  .menu-row {
+    width: 100%; border: 0; background: transparent; color: var(--text);
+    padding: 13px 14px; text-align: left; cursor: pointer; font: inherit;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+  .menu-row:last-child { border-bottom: 0; }
+  .menu-row:active, .menu-row:hover { background: var(--surface-2); }
+  .row-ico {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: var(--primary-soft); color: var(--primary-ink);
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .row-ico.danger { background: var(--danger-soft); color: var(--danger); }
+  .row-ico.warn { background: var(--warn-soft); color: var(--warn); }
+  .row-ico.info { background: var(--info-soft); color: var(--info); }
+  .row-body { flex: 1; min-width: 0; }
+  .row-body strong { display: block; font-size: 14px; font-weight: 700; line-height: 1.25; }
+  .row-body span { display: block; font-size: 12px; color: var(--soft); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chev { color: var(--soft); flex-shrink: 0; }
+
+  /* Threshold Strips */
+  .band {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 11px; margin-bottom: 8px;
+    font-size: 12.5px;
+  }
+  .band:last-child { margin-bottom: 0; }
+  .band.danger { background: var(--danger-soft); color: var(--danger); }
+  .band.warn { background: var(--warn-soft); color: var(--warn); }
+  .band.ok { background: var(--ok-soft); color: var(--ok); }
+  .band strong { font-weight: 800; }
+
+  /* Pills & Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px; font-weight: 800;
+    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .badge-ok { background: var(--ok-soft); color: var(--ok); }
+  .badge-warn { background: var(--warn-soft); color: var(--warn); }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); }
+  .badge-info { background: var(--info-soft); color: var(--info); }
+  .badge-primary { background: var(--primary-soft); color: var(--primary-ink); }
+  .badge-muted { background: var(--surface-2); color: var(--muted); }
+
+  /* Segmented Sub-tabs */
+  .seg-tabs {
+    display: flex; gap: 4px; background: var(--surface-2);
+    padding: 4px; border-radius: 12px; margin-bottom: 12px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  .seg-tabs::-webkit-scrollbar { display: none; }
+  .seg-tab {
+    flex: 1; border: 0; background: transparent; color: var(--muted);
+    font: inherit; font-size: 12.5px; font-weight: 700;
+    padding: 8px 12px; border-radius: 9px; cursor: pointer;
+    white-space: nowrap; min-height: 36px; transition: all 0.14s;
+  }
+  .seg-tab.active { background: var(--surface); color: var(--primary-ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--surface);
+    color: var(--text); font: inherit; font-size: 13px; font-weight: 700;
+    padding: 10px 14px; border-radius: 11px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 42px; transition: background 0.14s;
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  [data-theme="dark"] .btn-primary { color: #042F2E; }
+  .btn-soft { background: var(--primary-soft); border-color: transparent; color: var(--primary-ink); }
+  .btn-sm { padding: 6px 11px; font-size: 12px; min-height: 32px; border-radius: 9px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Forms */
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .input, .select {
+    width: 100%; padding: 10px 11px; min-height: 42px;
+    border-radius: 11px; border: 1px solid var(--border-strong);
+    background: var(--surface-2); color: var(--text);
+    font: inherit; font-size: 14px;
+  }
+  .input:focus, .select:focus { outline: none; border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .input-row { display: flex; gap: 6px; }
+  .input-row .select { width: auto; min-width: 96px; flex-shrink: 0; }
+  .hint { font-size: 11px; color: var(--soft); margin-top: 3px; }
+
+  /* Gauge */
+  .gauge { margin: 12px 0 4px; }
+  .gauge-bar { height: 11px; border-radius: 99px; overflow: hidden; display: flex; position: relative; }
+  .g1 { width: 30%; background: #EF4444; }
+  .g2 { width: 28.33%; background: #F59E0B; }
+  .g3 { width: 41.67%; background: #10B981; }
+  .g-pin {
+    position: absolute; top: -4px; width: 4px; height: 19px;
+    background: var(--text); border: 2px solid var(--surface); border-radius: 3px;
+    transform: translateX(-50%); transition: left 0.25s ease;
+  }
+  .g-lbls { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--soft); margin-top: 4px; }
+
+  /* Callouts */
+  .note {
+    padding: 11px 13px; border-radius: 12px; font-size: 12.5px; line-height: 1.48;
+    background: var(--surface-2); color: var(--text); margin-bottom: 8px;
+  }
+  .note:last-child { margin-bottom: 0; }
+  .note > strong { display: block; font-size: 12.8px; margin-bottom: 2px; }
+  .note.danger { background: var(--danger-soft); color: var(--danger); }
+  .note.warn { background: var(--warn-soft); color: var(--warn); }
+  .note.ok { background: var(--ok-soft); color: var(--ok); }
+  .note.info { background: var(--info-soft); color: var(--info); }
+
+  /* Check Items */
+  .chk {
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 11px 12px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    margin-bottom: 7px; cursor: pointer; transition: all 0.14s;
+  }
+  .chk.on { background: var(--primary-soft); border-color: var(--primary); }
+  .chk.rf.on { background: var(--danger-soft); border-color: var(--danger); }
+  .chk input { width: 19px; height: 19px; margin-top: 1px; accent-color: var(--primary); flex-shrink: 0; }
+  .chk.rf input { accent-color: var(--danger); }
+  .chk-b { flex: 1; min-width: 0; }
+  .chk-b > strong { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .chk-b > span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Clean Food Cards */
+  .food-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 12px 13px; border-bottom: 1px solid var(--border);
+  }
+  .food-item:last-child { border-bottom: 0; }
+  .food-info { flex: 1; min-width: 0; }
+  .food-info strong { font-size: 13.5px; display: block; line-height: 1.25; }
+  .food-info .meta { font-size: 11.5px; color: var(--soft); margin-top: 2px; }
+  .food-val { text-align: right; flex-shrink: 0; margin-right: 4px; }
+  .food-val strong { display: block; font-size: 13.5px; color: var(--primary-ink); }
+  .food-val span { font-size: 10px; color: var(--soft); }
+  .stepper { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .step-btn {
+    width: 32px; height: 32px; border-radius: 9px;
+    border: 1px solid var(--border-strong); background: var(--surface-2);
+    color: var(--text); font-size: 16px; font-weight: 700;
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .step-btn:active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .step-q { min-width: 18px; text-align: center; font-weight: 800; font-size: 13.5px; }
+
+  /* Diet Progress Track */
+  .pbar { height: 9px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+  .pfill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s ease; border-radius: 99px; }
+
+  /* Floating Diet Summary on Mobile */
+  .diet-summary {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 14px 15px; margin-bottom: 12px;
+    position: sticky; top: calc(var(--header-h) + 8px); z-index: 15;
+    box-shadow: var(--shadow);
+  }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+  th { text-align: left; padding: 9px 10px; background: var(--surface-2); color: var(--muted); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+
+  /* Clean Slim Sponsor Card */
+  .ad-card {
+    background: var(--surface); border: 1px dashed var(--border-strong);
+    border-radius: var(--r); padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 10px;
+  }
+  .ad-card.hidden-ads { display: none !important; }
+  .ad-tag { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; color: var(--soft); background: var(--surface-2); padding: 2px 6px; border-radius: 4px; display: inline-block; margin-bottom: 3px; }
+
+  /* SBAR */
+  .sbar {
+    width: 100%; min-height: 118px; padding: 11px;
+    border-radius: 11px; border: 1px solid var(--border-strong);
+    background: var(--surface-2); color: var(--text);
+    font-family: ui-monospace, 'Noto Sans Tamil', monospace; font-size: 12px; line-height: 1.48;
+  }
+
+  /* Timeline */
+  .tl { display: grid; gap: 8px; }
+  .tl-item {
+    display: flex; gap: 12px; padding: 10px 12px;
+    border-radius: 11px; background: var(--surface-2);
+  }
+  .tl-t { font-size: 11px; font-weight: 800; color: var(--primary-ink); min-width: 72px; padding-top: 1px; }
+  .tl-b strong { font-size: 13px; display: block; }
+  .tl-b span { font-size: 11.8px; color: var(--muted); }
+
+  /* Range sliders */
+  .slider-row { margin-bottom: 13px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+  input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+  /* Handout Print Sheet */
+  .sheet-paper {
+    background: #FFFFFF; color: #0F172A;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r); padding: 20px;
+  }
+  .hp-head { border-bottom: 2.5px solid #0D736B; padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .hp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hp-box { background: #F8FAFC; border: 1px solid #DCE3EA; border-radius: 10px; padding: 11px 12px; font-size: 12px; }
+  .hp-box h4 { font-size: 12.5px; font-weight: 800; color: #0D736B; margin-bottom: 5px; }
+  .hp-box ul { padding-left: 16px; line-height: 1.5; }
+  .hp-lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #94A3B8; font-size: 11.5px; }
+  .hline { border-bottom: 1px solid #64748B; height: 22px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: calc(var(--bnav-h) + 14px); left: 50%; transform: translate(-50%, 24px);
+    background: #0F172A; color: #fff; font-size: 12.5px; font-weight: 700;
+    padding: 9px 16px; border-radius: 999px; opacity: 0; pointer-events: none;
+    transition: all 0.2s ease; z-index: 90; box-shadow: var(--shadow-lg); white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Desktop Breakpoint */
+  @media (min-width: 900px) {
+    .rail { display: flex; }
+    .main { margin-left: var(--rail-w); }
+    .bnav, .topbar-logo { display: none; }
+    .topbar { padding: 0 24px; }
+    .content { padding: 22px 26px 40px; }
+    .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .desktop-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; align-items: start; }
+    .toast { bottom: 24px; }
+  }
+  @media (max-width: 520px) {
+    .form-grid, .hp-grid, .hp-lines { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .rail, .topbar, .bnav, .no-print, .ad-card, .toast, .sheet, .sheet-backdrop { display: none !important; }
+    .main { margin-left: 0 !important; }
+    .content { padding: 0 !important; max-width: 100% !important; }
+    .view { display: none !important; }
+    #v-handout { display: block !important; }
+    .sheet-paper { border: 0 !important; padding: 6px !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- DESKTOP RAIL -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <div class="logo-mark">B12</div>
+      <div><strong>CobaCare</strong><span>India Nursing · EN / தமிழ்</span></div>
+    </div>
+    <nav class="rail-nav">
+      <div class="rail-label" data-i="lCore">Clinical</div>
+      <button class="rail-btn active" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-i="nHome">Home</span></button>
+      <button class="rail-btn" data-go="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6.5L5 19a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9.5V3"/></svg><span data-i="nLab">Lab Check</span></button>
+      <button class="rail-btn" data-go="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span data-i="nCheck">Triage &amp; IM</span></button>
+      <button class="rail-btn" data-go="diet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a9 9 0 0 0-9 9c0 5 9 11 9 11s9-6 9-11a9 9 0 0 0-9-9z"/><circle cx="12" cy="11" r="3"/></svg><span data-i="nDiet">Diet &amp; Food</span></button>
+      <div class="rail-label" data-i="lRef">Reference</div>
+      <button class="rail-btn" data-go="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9L8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5"/><path d="M18 2l4 4"/></svg><span data-i="nProto">Dosing Protocols</span></button>
+      <button class="rail-btn" data-go="drugs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M9.2 9.2l5.6 5.6"/></svg><span data-i="nDrugs">Drug Alerts</span></button>
+      <button class="rail-btn" data-go="handout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/></svg><span data-i="nHandout">Patient Sheet</span></button>
+      <button class="rail-btn" data-go="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span data-i="nAds">Ad Revenue ₹</span></button>
+      <button class="rail-btn" data-go="sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i="nSources">Sources</span></button>
+    </nav>
+    <div class="rail-foot">ICMR-NIN 2020 · NICE NG239<br/>Offline-ready · Privacy-first</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-logo"><div class="logo-mark">B12</div></div>
+      <div class="topbar-title-wrap"><div class="topbar-title" id="hdrTitle">CobaCare B12</div></div>
+      <div class="seg-lang" role="group" aria-label="Language">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn ta" data-lang="ta">த</button>
+        <button class="lang-btn" data-lang="both">EN+த</button>
+      </div>
+      <button class="icon-btn" id="themeBtn" aria-label="Dark mode">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </header>
+
+    <main class="content">
+      <!-- HOME -->
+      <section class="view active" id="v-home">
+        <div class="hero">
+          <div>
+            <h1 data-i="heroTitle">Vitamin B12 Clinical Guide</h1>
+            <p data-i="heroSub">Clean bedside reference for nurses &amp; clinicians in India</p>
+          </div>
+          <button class="ref-pill" onclick="go('sources')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span data-i="refPill">Educational Reference</span>
+          </button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat accent">
+            <div class="stat-lbl" data-i="sAdult">Adult RDA (ICMR-NIN)</div>
+            <div class="stat-val mono">2.2<small> µg</small></div>
+            <div class="stat-sub" data-i="sAdultSub">Per day · Ages ≥4 yrs</div>
+          </div>
+          <div class="stat">
+            <div class="stat-lbl" data-i="sPreg">Preg / Lactation</div>
+            <div class="stat-val mono">2.45<small> / 3.2</small></div>
+            <div class="stat-sub" data-i="sPregSub">µg/day (ICMR-NIN 2020)</div>
+          </div>
+          <div class="stat danger">
+            <div class="stat-lbl" data-i="sCut">Deficiency Cutoff</div>
+            <div class="stat-val mono">&lt;180<small> pg/mL</small></div>
+            <div class="stat-sub">&lt;133 pmol/L (NICE)</div>
+          </div>
+          <div class="stat warn">
+            <div class="stat-lbl" data-i="sIndia">India Teens Low</div>
+            <div class="stat-val mono">30.9<small>%</small></div>
+            <div class="stat-sub">CNNS 2019 (10–19 yrs)</div>
+          </div>
+        </div>
+
+        <div class="desktop-2">
+          <div>
+            <div class="sec-label" style="margin-top:4px;" data-i="lblTools">Quick Tools</div>
+            <div class="menu-list">
+              <button class="menu-row" onclick="go('lab')">
+                <div class="row-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6.5L5 19a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9.5V3"/></svg></div>
+                <div class="row-body"><strong data-i="tLab">Lab Interpreter &amp; Converter</strong><span data-i="tLabS">B12, HoloTC, MMA, Hcy, MCV + Share SBAR</span></div>
+                <span class="chev">›</span>
+              </button>
+              <button class="menu-row" onclick="go('check')">
+                <div class="row-ico danger"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+                <div class="row-body"><strong data-i="tCheck">Neuro Triage &amp; IM Safety</strong><span data-i="tCheckS">SCD red flags, Romberg, Babinski &amp; injection list</span></div>
+                <span class="chev">›</span>
+              </button>
+              <button class="menu-row" onclick="go('protocols')">
+                <div class="row-ico info"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9L8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5"/></svg></div>
+                <div class="row-body"><strong data-i="tProto">Dosing Protocols</strong><span data-i="tProtoS">Hydroxocobalamin, Cyanocobalamin &amp; oral</span></div>
+                <span class="chev">›</span>
+              </button>
+              <button class="menu-row" onclick="go('diet')">
+                <div class="row-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></div>
+                <div class="row-body"><strong data-i="tDiet">Indian &amp; Tamil Food Tally</strong><span data-i="tDietS">Milk, curd, egg, mathi fish, ghee myth</span></div>
+                <span class="chev">›</span>
+              </button>
+              <button class="menu-row" onclick="go('drugs')">
+                <div class="row-ico warn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+                <div class="row-body"><strong data-i="tDrugs">Drug Interactions</strong><span data-i="tDrugsS">Metformin + PPI, N₂O &amp; folic acid warning</span></div>
+                <span class="chev">›</span>
+              </button>
+              <button class="menu-row" onclick="go('handout')">
+                <div class="row-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/></svg></div>
+                <div class="row-body"><strong data-i="tHand">Patient Handout (Print / PDF)</strong><span data-i="tHandS">Clean Tamil &amp; English counseling sheet</span></div>
+                <span class="chev">›</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-label" style="margin-top:4px;" data-i="lblRanges">Serum B12 Ranges (NICE NG239)</div>
+            <div class="card">
+              <div class="band danger"><strong class="mono">&lt;180 pg/mL</strong><span data-i="bDef">Deficient (&lt;133 pmol/L)</span></div>
+              <div class="band warn"><strong class="mono">180–350</strong><span data-i="bInd">Grey zone — check HoloTC/MMA</span></div>
+              <div class="band ok"><strong class="mono">&gt;350 pg/mL</strong><span data-i="bOk">Unlikely (&gt;258 pmol/L)</span></div>
+            </div>
+
+            <div class="sec-label" data-i="lblRules">4 Critical Safety Rules</div>
+            <div class="card" style="padding:12px 14px;">
+              <div class="note danger"><strong data-i="r1t">No Folic Acid Alone</strong><span data-i="r1s">Masks anemia while worsening nerve injury (SCD).</span></div>
+              <div class="note warn"><strong data-i="r2t">Monitor K⁺ (Days 1–3)</strong><span data-i="r2s">Hypokalemia risk in severe megaloblastic anemia.</span></div>
+              <div class="note info"><strong data-i="r3t">IM Only — No IV Bolus</strong><span data-i="r3s">Routine IV cobalamin is lost quickly in urine.</span></div>
+              <div class="note ok"><strong data-i="r4t">Ask About N₂O Exposure</strong><span data-i="r4s">Total B12 can look normal — check Homocysteine.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ad-card ad-managed">
+          <div>
+            <span class="ad-tag">SPONSORED</span>
+            <div style="font-size:12.5px;font-weight:700;" data-i="adHomeT">Diagnostic Lab Partner Slot</div>
+            <div style="font-size:11px;color:var(--soft);" data-i="adHomeS">Active B12 (HoloTC) &amp; MMA panels · Nursing CME</div>
+          </div>
+          <button class="btn btn-sm btn-soft" onclick="go('ads')" data-i="adBtn">Manage ₹</button>
+        </div>
+      </section>
+
+      <!-- LAB INTERPRETER -->
+      <section class="view" id="v-lab">
+        <div class="desktop-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" data-i="labT">Enter Lab Values</div>
+                <div class="card-sub">NICE NG239 (2024) · 1 pmol/L = 1.355 pg/mL</div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-soft" id="btnSample" data-i="btnSample">Sample</button>
+                <button class="btn btn-sm" id="btnClearLab" data-i="btnClear">Clear</button>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field" style="grid-column:1/-1;">
+                <label data-i="lblB12">Total Serum B12</label>
+                <div class="input-row">
+                  <input class="input mono" type="number" id="inB12" placeholder="e.g. 162" step="any" />
+                  <select class="select mono" id="inUnit"><option value="pg">pg/mL</option><option value="pmol">pmol/L</option></select>
+                </div>
+                <div class="hint mono" id="b12Conv">= —</div>
+              </div>
+              <div class="field">
+                <label>Active B12 / HoloTC (pmol/L)</label>
+                <input class="input mono" type="number" id="inHolo" placeholder="21" step="any" />
+                <div class="hint">&lt;25 low · 25–70 grey</div>
+              </div>
+              <div class="field">
+                <label>MMA (nmol/L)</label>
+                <input class="input mono" type="number" id="inMMA" placeholder="380" step="any" />
+                <div class="hint">Normal ≤270–300</div>
+              </div>
+              <div class="field">
+                <label>Homocysteine (µmol/L)</label>
+                <input class="input mono" type="number" id="inHcy" placeholder="22" step="any" />
+                <div class="hint">Normal 5–14</div>
+              </div>
+              <div class="field">
+                <label>MCV (fL)</label>
+                <input class="input mono" type="number" id="inMCV" placeholder="104" step="any" />
+                <div class="hint">Normal 80–100</div>
+              </div>
+              <div class="field" style="grid-column:1/-1;">
+                <label>Hemoglobin (g/dL)</label>
+                <div class="input-row">
+                  <input class="input mono" type="number" id="inHb" placeholder="9.4" step="0.1" />
+                  <select class="select" id="inSex"><option value="f">Female</option><option value="m">Male</option><option value="p">Pregnant</option></select>
+                </div>
+                <div class="hint">WHO low: M &lt;13 · F &lt;12 · Preg &lt;11</div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <label class="chk" style="margin-bottom:8px;">
+                <input type="checkbox" id="chkRenal" />
+                <div class="chk-b"><strong data-i="renalT">Renal Impairment (↑ Creatinine)</strong><span data-i="renalS">MMA may be falsely elevated</span></div>
+              </label>
+              <label class="chk rf">
+                <input type="checkbox" id="chkN2O" />
+                <div class="chk-b"><strong data-i="n2oT">Suspected Nitrous Oxide (N₂O)</strong><span data-i="n2oS">Total B12 may look normal; check Hcy</span></div>
+              </label>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%;margin-top:6px;" id="btnRunLab" data-i="btnRunLab">Interpret Lab Panel</button>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-head">
+                <div><div class="card-title" data-i="resT">Interpretation</div></div>
+                <span class="badge badge-muted" id="labBadge">Ready</span>
+              </div>
+              <div class="gauge">
+                <div class="gauge-bar"><div class="g1"></div><div class="g2"></div><div class="g3"></div><div class="g-pin" id="gPin" style="left:0%;display:none;"></div></div>
+                <div class="g-lbls mono"><span>0</span><span>180</span><span>350</span><span>600+</span></div>
+              </div>
+              <div id="labOut" style="margin-top:12px;">
+                <div class="note info"><strong data-i="labEmptyT">Enter values to interpret</strong><span data-i="labEmptyS">Tap "Sample" for a realistic Metformin + PPI case.</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head" style="margin-bottom:8px;">
+                <div class="card-title" data-i="sbarT">SBAR Handoff Note</div>
+              </div>
+              <textarea class="sbar" id="sbarOut" readonly></textarea>
+              <div class="btn-row" style="margin-top:10px;">
+                <button class="btn btn-primary btn-sm" style="flex:1;" id="btnShareSbar" data-i="btnShare">Share / WhatsApp</button>
+                <button class="btn btn-sm" style="flex:1;" id="btnCopySbar" data-i="btnCopy">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRIAGE & IM CHECK -->
+      <section class="view" id="v-check">
+        <div class="seg-tabs">
+          <button class="seg-tab active" data-ctab="neuro" data-i="tabNeuro">Neuro &amp; SCD Triage</button>
+          <button class="seg-tab" data-ctab="im" data-i="tabIM">IM Safety Checklist</button>
+        </div>
+
+        <div id="ctab-neuro">
+          <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--soft);" data-i="triageScoreL">Triage Score</div>
+              <div style="display:flex;align-items:baseline;gap:8px;">
+                <span class="mono" style="font-size:28px;font-weight:800;" id="tScore">0</span>
+                <span class="badge badge-ok" id="tBadge">Low</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-soft" id="btnShareTriage" data-i="btnShare">Share</button>
+              <button class="btn btn-sm" id="btnResetTriage" data-i="btnReset">Reset</button>
+            </div>
+            <div class="note ok" id="tAdvice" style="width:100%;margin-top:2px;"></div>
+          </div>
+          <div id="neuroList"></div>
+        </div>
+
+        <div id="ctab-im" style="display:none;">
+          <div class="card">
+            <div class="card-head">
+              <div><div class="card-title" data-i="imT">IM Injection Safety</div><div class="card-sub" id="imCnt">0 / 8 completed</div></div>
+              <button class="btn btn-sm" id="btnResetIm" data-i="btnReset">Reset</button>
+            </div>
+            <div class="pbar"><div class="pfill" id="imFill"></div></div>
+          </div>
+          <div id="imList"></div>
+        </div>
+      </section>
+
+      <!-- DIET PLANNER -->
+      <section class="view" id="v-diet">
+        <div class="diet-summary">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+            <div>
+              <div class="mono" style="font-size:22px;font-weight:800;color:var(--primary-ink);line-height:1.1;" id="dTotal">0.00 µg</div>
+              <div style="font-size:11.5px;color:var(--soft);" id="dTarget">of 2.20 µg/day (0%)</div>
+            </div>
+            <select class="select" style="width:auto;min-height:36px;padding:6px 10px;font-size:12px;" id="rdaSel">
+              <option value="2.2">Adult (2.2 µg)</option>
+              <option value="2.45">Pregnant (2.45 µg)</option>
+              <option value="3.2">Lactation (3.2 µg)</option>
+              <option value="1.2">Child 0–3 (1.2 µg)</option>
+            </select>
+          </div>
+          <div class="pbar"><div class="pfill" id="dFill"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;">
+            <span style="font-size:11.5px;font-weight:700;" id="dStatus">Gap: 2.20 µg/day</span>
+            <button class="btn btn-sm" id="btnResetDiet" style="min-height:28px;padding:3px 10px;" data-i="btnReset">Reset</button>
+          </div>
+        </div>
+
+        <div class="seg-tabs" id="dietTabs">
+          <button class="seg-tab active" data-cat="all" data-i="cAll">All</button>
+          <button class="seg-tab" data-cat="veg" data-i="cVeg">Dairy</button>
+          <button class="seg-tab" data-cat="egg" data-i="cEgg">Egg</button>
+          <button class="seg-tab" data-cat="nonveg" data-i="cNon">Fish/Meat</button>
+          <button class="seg-tab" data-cat="myth" data-i="cMyth">0 µg</button>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden;" id="foodList"></div>
+
+        <div class="note info">
+          <strong data-i="dietNoteT">USDA Referenced · IFCT 2017 Note</strong>
+          <span data-i="dietNoteS">IFCT 2017 does not list B12; values cite USDA FoodData Central. <b>Ghee (நெய்)</b> has 0 µg B12. Avoid <b>liver</b> in pregnancy (high Vitamin A).</span>
+        </div>
+      </section>
+
+      <!-- PROTOCOLS -->
+      <section class="view" id="v-protocols">
+        <div class="seg-tabs" id="protoTabs">
+          <button class="seg-tab active" data-pt="hydroxo">Hydroxocobalamin</button>
+          <button class="seg-tab" data-pt="cyano">Cyanocobalamin</button>
+          <button class="seg-tab" data-pt="oral">Oral</button>
+        </div>
+        <div class="card" id="protoBody"></div>
+        <div class="card">
+          <div class="card-head"><div class="card-title" data-i="tlT">Recovery Timeline</div></div>
+          <div class="tl" id="tlBox"></div>
+        </div>
+      </section>
+
+      <!-- DRUG ALERTS -->
+      <section class="view" id="v-drugs">
+        <div class="note danger" style="margin-bottom:12px;">
+          <strong data-i="comboT">High-Risk OPD Combo: Metformin + PPI</strong>
+          <span data-i="comboS">Both reduce B12 uptake through different mechanisms. Monitor serum B12 annually in Indian diabetic patients.</span>
+        </div>
+        <input class="input" id="drugQ" placeholder="Search Metformin, PPI, N₂O..." style="margin-bottom:12px;" />
+        <div id="drugBox"></div>
+      </section>
+
+      <!-- PATIENT HANDOUT -->
+      <section class="view" id="v-handout">
+        <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div class="card-title" data-i="handT">Patient Counseling Sheet</div>
+            <div class="card-sub" data-i="handS">Switch EN / த / EN+த above, then print or save PDF</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnPrint" data-i="btnPrint">Print / Save PDF</button>
+        </div>
+        <div class="sheet-paper" id="handoutBox"></div>
+      </section>
+
+      <!-- MEDICAL AD REVENUE -->
+      <section class="view" id="v-ads">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title" data-i="adCalcT">Revenue Estimator (₹ INR)</div>
+              <div class="card-sub" data-i="adCalcS">Ethical diagnostic labs, CME &amp; medical ads</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;">
+              <input type="checkbox" id="adToggle" checked style="accent-color:var(--primary);width:17px;height:17px;" />
+              <span data-i="showAds">Show Ads</span>
+            </label>
+          </div>
+          <div class="slider-row"><div class="slider-head"><span data-i="mUsers">Active Nurses / Month</span><span class="mono" id="vMau">15,000</span></div><input type="range" id="rMau" min="1000" max="100000" step="1000" value="15000" /></div>
+          <div class="slider-row"><div class="slider-head"><span data-i="mPv">Views / User / Month</span><span class="mono" id="vPv">8</span></div><input type="range" id="rPv" min="2" max="25" step="1" value="8" /></div>
+          <div class="slider-row"><div class="slider-head"><span>Medical CPM (₹ / 1,000)</span><span class="mono" id="vCpm">₹180</span></div><input type="range" id="rCpm" min="40" max="600" step="10" value="180" /></div>
+          <div class="slider-row"><div class="slider-head"><span data-i="mSp">Direct Sponsors (₹15k/mo)</span><span class="mono" id="vSp">2</span></div><input type="range" id="rSp" min="0" max="8" step="1" value="2" /></div>
+          <div class="stat-grid" style="margin-bottom:8px;">
+            <div class="stat"><div class="stat-lbl">Impressions</div><div class="stat-val mono" style="font-size:19px;" id="outImp">1,20,000</div><div class="stat-sub">75% billed</div></div>
+            <div class="stat"><div class="stat-lbl">Display Rev</div><div class="stat-val mono" style="font-size:19px;" id="outDisp">₹16,200</div><div class="stat-sub">Ad network</div></div>
+            <div class="stat accent" style="grid-column:1/-1;"><div class="stat-lbl">Estimated Monthly Total</div><div class="stat-val mono" id="outTot">₹46,200</div><div class="stat-sub" id="outYr">≈ ₹5,54,400 / year</div></div>
+          </div>
+          <div class="note ok"><strong data-i="ethT">Ethical Ad Rules</strong><span data-i="ethS">Always label ads <b>SPONSORED</b>. Never place ads inside drug dosing, red flags, lab alerts, or printed patient sheets.</span></div>
+        </div>
+      </section>
+
+      <!-- SOURCES -->
+      <section class="view" id="v-sources">
+        <div class="card">
+          <div class="card-head"><div class="card-title" data-i="srcT">Verified Clinical Sources</div><span class="badge badge-ok">Audited</span></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Area</th><th>Authority</th><th>Key Values</th></tr></thead>
+              <tbody>
+                <tr><td>India RDA</td><td><b>ICMR-NIN 2020</b></td><td>Adult 2.2 µg · Preg +0.25 · Lact +1.0 · Child 0–3: 1.2 · UL: None</td></tr>
+                <tr><td>Prevalence</td><td><b>CNNS 2019</b> (DGI 2024)</td><td>30.9% adolescent deficiency (10–19 yrs)</td></tr>
+                <tr><td>Labs</td><td><b>NICE NG239 (2024)</b></td><td>Total &lt;180 / 180–350 / &gt;350 pg/mL · HoloTC &lt;25 / 25–70 / &gt;70 pmol/L</td></tr>
+                <tr><td>Neuro / SCD</td><td><b>StatPearls (NIH)</b></td><td>SCD signs, N₂O inactivation, folate masking, IV bolus loss</td></tr>
+                <tr><td>Dosing</td><td><b>CIMS India · Medsafe</b></td><td>IM Cyanocobalamin &amp; Hydroxocobalamin schedules, K⁺ watch</td></tr>
+                <tr><td>Food B12</td><td><b>USDA FoodData Central</b></td><td>IFCT 2017 omits B12; Paneer flagged as soft-cheese estimate</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note warn" style="margin-top:12px;">
+            <strong data-i="discT">Medical Disclaimer</strong>
+            <span data-i="discS">For qualified healthcare professionals and nursing education. Not a substitute for physician judgment, hospital protocols, or lab-specific reference intervals. All entered data stays offline on your phone.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bnav" aria-label="Bottom Navigation">
+  <button class="bnav-btn active" data-go="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span data-i="nHome">Home</span>
+  </button>
+  <button class="bnav-btn" data-go="lab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 3h6M10 3v6.5L5 19a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9.5V3"/></svg>
+    <span data-i="bLab">Lab</span>
+  </button>
+  <button class="bnav-btn" data-go="check">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span data-i="bCheck">Triage</span>
+  </button>
+  <button class="bnav-btn" data-go="diet">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+    <span data-i="bDiet">Diet</span>
+  </button>
+  <button class="bnav-btn" id="moreBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+    <span data-i="bMore">More</span>
+  </button>
+</nav>
+
+<!-- MORE SHEET -->
+<div class="sheet-backdrop" id="sheetBg"></div>
+<div class="sheet" id="moreSheet">
+  <div class="sheet-grab"></div>
+  <div class="sheet-title" data-i="moreTitle">More Clinical Tools</div>
+  <div class="menu-list" style="margin-bottom:0;">
+    <button class="menu-row" data-go="protocols"><div class="row-ico info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9L8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5"/></svg></div><div class="row-body"><strong data-i="nProto">Dosing Protocols</strong><span>Hydroxocobalamin · Cyanocobalamin · Oral</span></div><span class="chev">›</span></button>
+    <button class="menu-row" data-go="drugs"><div class="row-ico warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/></svg></div><div class="row-body"><strong data-i="nDrugs">Drug Alerts</strong><span>Metformin, PPI, N₂O, Folate</span></div><span class="chev">›</span></button>
+    <button class="menu-row" data-go="handout"><div class="row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/></svg></div><div class="row-body"><strong data-i="nHandout">Patient Sheet</strong><span>Printable EN / தமிழ் PDF</span></div><span class="chev">›</span></button>
+    <button class="menu-row" data-go="ads"><div class="row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="row-body"><strong data-i="nAds">Ad Revenue ₹</strong><span>Sponsor slots &amp; INR calculator</span></div><span class="chev">›</span></button>
+    <button class="menu-row" data-go="sources"><div class="row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></div><div class="row-body"><strong data-i="nSources">Sources &amp; Safety</strong><span>ICMR-NIN · NICE NG239 · Disclaimer</span></div><span class="chev">›</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Done</div>
+
+<script>
+(function() {
+  let lang = 'en';
+  let view = 'home';
+  let pTab = 'hydroxo';
+  let dietCat = 'all';
+  const neuroState = {};
+  const imState = {};
+  const dietQty = {};
+  const F = 1.355;
+
+  const T = {
+    lCore: ['Clinical', 'மருத்துவம்'], lRef: ['Reference', 'ஆதாரம்'],
+    nHome: ['Home', 'முகப்பு'], nLab: ['Lab Check', 'ஆய்வகம்'], nCheck: ['Triage & IM', 'அறிகுறி & IM'],
+    nDiet: ['Diet & Food', 'உணவுத் திட்டம்'], nProto: ['Dosing Protocols', 'சிகிச்சை அளவு'],
+    nDrugs: ['Drug Alerts', 'மருந்து எச்சரிக்கை'], nHandout: ['Patient Sheet', 'நோயாளித் தாள்'],
+    nAds: ['Ad Revenue ₹', 'விளம்பர வருவாய்'], nSources: ['Sources', 'ஆதாரங்கள்'],
+    bLab: ['Lab', 'ஆய்வகம்'], bCheck: ['Triage', 'சரிபார்ப்பு'], bDiet: ['Diet', 'உணவு'], bMore: ['More', 'மேலும்'],
+    moreTitle: ['More Clinical Tools', 'மேலும் மருத்துவ கருவிகள்'],
+    titles: {
+      home: ['CobaCare B12', 'CobaCare B12'],
+      lab: ['Lab Interpreter', 'ஆய்வக பகுப்பாய்வி'],
+      check: ['Triage & IM Safety', 'நரம்பியல் & IM பாதுகாப்பு'],
+      diet: ['B12 Diet Planner', 'B12 உணவுத் திட்டம்'],
+      protocols: ['Dosing Protocols', 'சிகிச்சை அளவுகள்'],
+      drugs: ['Drug Interactions', 'மருந்து இடைவினைகள்'],
+      handout: ['Patient Handout', 'நோயாளித் தாள்'],
+      ads: ['Medical Ad Hub', 'விளம்பர வருவாய்'],
+      sources: ['Sources & Safety', 'ஆதாரங்கள்'],
+    },
+    heroTitle: ['Vitamin B12 Clinical Guide', 'வைட்டமின் B12 மருத்துவ வழிகாட்டி'],
+    heroSub: ['Clean bedside reference for nurses & clinicians in India', 'இந்திய செவிலியர் & மருத்துவர்களுக்கான எளிய வழிகாட்டி'],
+    refPill: ['Educational Ref', 'கல்வி குறிப்பு'],
+    sAdult: ['Adult RDA (ICMR-NIN)', 'வயது வந்தோர் RDA'], sAdultSub: ['Per day · Ages ≥4 yrs', 'தினமும் · ≥4 வயது'],
+    sPreg: ['Preg / Lactation', 'கர்ப்பம் / பாலூட்டல்'], sPregSub: ['µg/day (ICMR-NIN 2020)', 'µg/நாள்'],
+    sCut: ['Deficiency Cutoff', 'குறைபாடு வரம்பு'], sIndia: ['India Teens Low', 'இளம்வயது குறைபாடு'],
+    lblTools: ['Quick Tools', 'விரைவு கருவிகள்'],
+    tLab: ['Lab Interpreter & Converter', 'ஆய்வக பகுப்பாய்வி & மாற்றி'], tLabS: ['B12, HoloTC, MMA, Hcy, MCV + Share SBAR', 'B12, HoloTC, MMA, Hcy + SBAR பகிர்வு'],
+    tCheck: ['Neuro Triage & IM Safety', 'நரம்பியல் & IM பாதுகாப்பு'], tCheckS: ['SCD red flags, Romberg, Babinski & injection list', 'ரோம்பர்க், பாபின்ஸ்கி & IM சரிபார்ப்பு'],
+    tProto: ['Dosing Protocols', 'சிகிச்சை முறைகள்'], tProtoS: ['Hydroxocobalamin, Cyanocobalamin & oral', 'ஊசி மற்றும் மாத்திரை அளவுகள்'],
+    tDiet: ['Indian & Tamil Food Tally', 'தமிழ் & இந்திய உணவு'], tDietS: ['Milk, curd, egg, mathi fish, ghee myth', 'பால், தயிர், முட்டை, மத்தி மீன்'],
+    tDrugs: ['Drug Interactions', 'மருந்து இடைவினைகள்'], tDrugsS: ['Metformin + PPI, N₂O & folic acid warning', 'மெட்ஃபார்மின் + PPI & N₂O எச்சரிக்கை'],
+    tHand: ['Patient Handout (Print / PDF)', 'நோயாளித் தாள் (அச்சு / PDF)'], tHandS: ['Clean Tamil & English counseling sheet', 'தமிழ் & ஆங்கில ஆலோசனைத் தாள்'],
+    lblRanges: ['Serum B12 Ranges (NICE NG239)', 'சீரம் B12 வரம்புகள் (NICE)'],
+    bDef: ['Deficient (<133 pmol/L)', 'குறைபாடு (<133 pmol/L)'],
+    bInd: ['Grey zone — check HoloTC/MMA', 'சந்தேக நிலை — HoloTC/MMA'],
+    bOk: ['Unlikely (>258 pmol/L)', 'இயல்பு (>258 pmol/L)'],
+    lblRules: ['4 Critical Safety Rules', '4 முக்கிய பாதுகாப்பு விதிகள்'],
+    r1t: ['No Folic Acid Alone', 'ஃபோலிக் அமிலம் மட்டும் தரக்கூடாது'], r1s: ['Masks anemia while worsening nerve injury (SCD).', 'நரம்பு சேதத்தை (SCD) மறைத்து அதிகரிக்கும்.'],
+    r2t: ['Monitor K⁺ (Days 1–3)', 'K⁺ கண்காணிப்பு (நாள் 1–3)'], r2s: ['Hypokalemia risk in severe megaloblastic anemia.', 'தீவிர இரத்த சோகையில் பொட்டாசியம் குறையும்.'],
+    r3t: ['IM Only — No IV Bolus', 'IM மட்டும் — IV வேண்டாம்'], r3s: ['Routine IV cobalamin is lost quickly in urine.', 'IV மருந்து சிறுநீரில் வெளியேறிவிடும்.'],
+    r4t: ['Ask About N₂O Exposure', 'N₂O வாயு வரலாறு கேட்கவும்'], r4s: ['Total B12 can look normal — check Homocysteine.', 'B12 இயல்பாக தோன்றலாம் — Hcy பரிசோதிக்கவும்.'],
+    adHomeT: ['Diagnostic Lab Partner Slot', 'ஆய்வக கூட்டாளர் விளம்பரம்'], adHomeS: ['Active B12 (HoloTC) & MMA panels · Nursing CME', 'Active B12 & MMA பரிசோதனைகள்'], adBtn: ['Manage ₹', 'நிர்வகி ₹'],
+    labT: ['Enter Lab Values', 'ஆய்வக மதிப்புகள்'], btnSample: ['Sample', 'மாதிரி'], btnClear: ['Clear', 'அழி'],
+    lblB12: ['Total Serum B12', 'மொத்த சீரம் B12'],
+    renalT: ['Renal Impairment (↑ Creatinine)', 'சிறுநீரகக் குறைபாடு'], renalS: ['MMA may be falsely elevated', 'MMA தவறாக உயரலாம்'],
+    n2oT: ['Suspected Nitrous Oxide (N₂O)', 'N₂O வாயு பாதிப்பு சந்தேகம்'], n2oS: ['Total B12 may look normal; check Hcy', 'Hcy பரிசோதனை அவசியம்'],
+    btnRunLab: ['Interpret Lab Panel', 'பகுப்பாய்வு செய்'], resT: ['Interpretation', 'முடிவு'],
+    labEmptyT: ['Enter values to interpret', 'மதிப்புகளை உள்ளிடவும்'], labEmptyS: ['Tap "Sample" for a realistic Metformin + PPI case.', '"மாதிரி" பொத்தானை அழுத்தவும்.'],
+    sbarT: ['SBAR Handoff Note', 'SBAR குறிப்பு'], btnShare: ['Share / WhatsApp', 'பகிர் / WhatsApp'], btnCopy: ['Copy', 'நகலெடு'], btnReset: ['Reset', 'மீட்டமை'],
+    tabNeuro: ['Neuro & SCD Triage', 'நரம்பியல் பரிசோதனை'], tabIM: ['IM Safety Checklist', 'IM ஊசி சரிபார்ப்பு'],
+    triageScoreL: ['Triage Score', 'அவசர மதிப்பெண்'], imT: ['IM Injection Safety', 'IM ஊசி பாதுகாப்பு'],
+    cAll: ['All', 'அனைத்து'], cVeg: ['Dairy', 'பால்'], cEgg: ['Egg', 'முட்டை'], cNon: ['Fish/Meat', 'மீன்/அசைவம்'], cMyth: ['0 µg', '0 µg'],
+    dietNoteT: ['USDA Referenced · IFCT 2017 Note', 'USDA ஆதாரம் · IFCT குறிப்பு'],
+    dietNoteS: ['IFCT 2017 does not list B12; values cite USDA FoodData Central. <b>Ghee (நெய்)</b> has 0 µg B12. Avoid <b>liver</b> in pregnancy (high Vitamin A).', 'IFCT 2017-ல் B12 இல்லை. <b>நெய்யில்</b> B12 இல்லை (0 µg). கர்ப்ப காலத்தில் <b>ஈரல்</b> தவிர்க்கவும்.'],
+    tlT: ['Recovery Timeline', 'குணமடையும் காலம்'],
+    comboT: ['High-Risk OPD Combo: Metformin + PPI', 'அதிக ஆபத்து: மெட்ஃபார்மின் + PPI'],
+    comboS: ['Both reduce B12 uptake through different mechanisms. Monitor serum B12 annually in Indian diabetic patients.', 'இரண்டும் சேர்ந்து B12 குறைக்கும். ஆண்டுக்கு ஒருமுறை B12 பரிசோதிக்கவும்.'],
+    handT: ['Patient Counseling Sheet', 'நோயாளி ஆலோசனைத் தாள்'], handS: ['Switch EN / த / EN+த above, then print or save PDF', 'EN / த மாற்றி அச்சிடு அல்லது PDF சேமி'],
+    btnPrint: ['Print / Save PDF', 'அச்சு / PDF'],
+    adCalcT: ['Revenue Estimator (₹ INR)', 'வருவாய் கணிப்பான் (₹ INR)'], adCalcS: ['Ethical diagnostic labs, CME & medical ads', 'நெறிமுறை மருத்துவ விளம்பர திட்டம்'],
+    showAds: ['Show Ads', 'விளம்பரம்'], mUsers: ['Active Nurses / Month', 'மாதாந்திர செவிலியர்கள்'], mPv: ['Views / User / Month', 'பார்வைகள் / நபர்'], mSp: ['Direct Sponsors (₹15k/mo)', 'நேரடி கூட்டாளர்கள் (₹15k)'],
+    ethT: ['Ethical Ad Rules', 'விளம்பர நெறிமுறை'], ethS: ['Always label ads <b>SPONSORED</b>. Never place ads inside drug dosing, red flags, lab alerts, or printed patient sheets.', 'விளம்பரங்களை <b>SPONSORED</b> எனக் குறி. மருந்து அளவு/எச்சரிக்கைக்குள் வைக்கக்கூடாது.'],
+    srcT: ['Verified Clinical Sources', 'சரிபார்க்கப்பட்ட ஆதாரங்கள்'],
+    discT: ['Medical Disclaimer', 'மருத்துவ அறிவிப்பு'], discS: ['For qualified healthcare professionals and nursing education. Not a substitute for physician judgment, hospital protocols, or lab-specific reference intervals. All entered data stays offline on your phone.', 'செவிலியர் மற்றும் மருத்துவ கல்விக்கான குறிப்பு மட்டுமே. தரவுகள் அனைத்தும் உங்கள் மொபைலிலேயே ஆஃப்லைனில் இருக்கும்.'],
+  };
+
+  function tr(pair) {
+    if (!Array.isArray(pair)) return pair;
+    if (lang === 'en') return pair[0];
+    if (lang === 'ta') return pair[1];
+    return `${pair[0]} <span class="ta" style="opacity:0.8;font-weight:500;">· ${pair[1]}</span>`;
+  }
+  function tp(pair) { return lang === 'ta' ? pair[1] : (lang === 'both' ? `${pair[0]} / ${pair[1]}` : pair[0]); }
+
+  function toast(msg) {
+    const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+  function copyText(s) {
+    if (window.AndroidBridge && window.AndroidBridge.copyText) { window.AndroidBridge.copyText(s); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(s).then(() => toast('Copied')).catch(() => fallbackCopy(s));
+    } else fallbackCopy(s);
+  }
+  function fallbackCopy(s) {
+    const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Copied'); } catch(_) {}
+    document.body.removeChild(ta);
+  }
+  function shareText(title, s) {
+    if (window.AndroidBridge && window.AndroidBridge.shareText) { window.AndroidBridge.shareText(title, s); return; }
+    if (navigator.share) { navigator.share({ title, text: s }).catch(() => copyText(s)); }
+    else copyText(s);
+  }
+
+  // NAVIGATION & ANDROID BACK HOOK
+  function openSheet(show) {
+    document.getElementById('sheetBg').classList.toggle('show', show);
+    document.getElementById('moreSheet').classList.toggle('show', show);
+  }
+  function go(sec) {
+    view = sec;
+    openSheet(false);
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `v-${sec}`));
+    document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-go') === sec));
+    const isMore = ['protocols','drugs','handout','ads','sources'].includes(sec);
+    document.querySelectorAll('.bnav-btn').forEach(b => {
+      const g = b.getAttribute('data-go');
+      b.classList.toggle('active', g === sec || (!g && isMore));
+    });
+    document.getElementById('hdrTitle').innerHTML = tr(T.titles[sec] || T.titles.home);
+    window.scrollTo(0, 0);
+  }
+  window.go = go;
+  window.handleAndroidBack = function() {
+    if (document.getElementById('moreSheet').classList.contains('show')) { openSheet(false); return true; }
+    if (view !== 'home') { go('home'); return true; }
+    return false;
+  };
+
+  document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => go(el.getAttribute('data-go'))));
+  document.getElementById('moreBtn').addEventListener('click', () => openSheet(true));
+  document.getElementById('sheetBg').addEventListener('click', () => openSheet(false));
+
+  // LANGUAGE
+  function applyLang() {
+    document.querySelectorAll('[data-i]').forEach(el => {
+      const k = el.getAttribute('data-i'); if (T[k]) el.innerHTML = tr(T[k]);
+    });
+    document.getElementById('hdrTitle').innerHTML = tr(T.titles[view] || T.titles.home);
+    renderNeuro(); renderIm(); renderFoods(); renderProto(); renderTl(); renderDrugs(); renderHandout();
+    runLab(false); updateTriage(); updateDiet();
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => {
+    lang = b.getAttribute('data-lang');
+    document.querySelectorAll('.lang-btn').forEach(x => x.classList.toggle('active', x === b));
+    applyLang();
+  }));
+
+  // THEME
+  if (localStorage.getItem('cb-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const dk = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', dk ? 'light' : 'dark');
+    localStorage.setItem('cb-theme', dk ? 'light' : 'dark');
+    if (window.AndroidBridge && window.AndroidBridge.setDarkMode) window.AndroidBridge.setDarkMode(!dk);
+  });
+
+  // ---------------- LAB INTERPRETER ----------------
+  function updHint() {
+    const v = parseFloat(document.getElementById('inB12').value);
+    const u = document.getElementById('inUnit').value;
+    document.getElementById('b12Conv').textContent = isNaN(v) ? '= —' : (u === 'pg' ? `≈ ${(v / F).toFixed(1)} pmol/L` : `≈ ${(v * F).toFixed(0)} pg/mL (ng/L)`);
+  }
+  document.getElementById('inB12').addEventListener('input', updHint);
+  document.getElementById('inUnit').addEventListener('change', updHint);
+
+  function runLab(notify = true) {
+    const raw = parseFloat(document.getElementById('inB12').value);
+    const unit = document.getElementById('inUnit').value;
+    const pg = isNaN(raw) ? null : (unit === 'pg' ? raw : raw * F);
+    const pmol = pg !== null ? pg / F : null;
+    const holo = parseFloat(document.getElementById('inHolo').value);
+    const mma = parseFloat(document.getElementById('inMMA').value);
+    const hcy = parseFloat(document.getElementById('inHcy').value);
+    const mcv = parseFloat(document.getElementById('inMCV').value);
+    const hb = parseFloat(document.getElementById('inHb').value);
+    const sex = document.getElementById('inSex').value;
+    const renal = document.getElementById('chkRenal').checked;
+    const n2o = document.getElementById('chkN2O').checked;
+    const any = pg !== null || !isNaN(holo) || !isNaN(mma) || !isNaN(hcy) || !isNaN(mcv) || !isNaN(hb) || n2o;
+    const pin = document.getElementById('gPin');
+    const badge = document.getElementById('labBadge');
+    const out = document.getElementById('labOut');
+    const sbar = document.getElementById('sbarOut');
+
+    if (!any) {
+      pin.style.display = 'none';
+      badge.className = 'badge badge-muted'; badge.textContent = lang === 'ta' ? 'தயார்' : 'Ready';
+      sbar.value = 'S: Enter lab values to build an SBAR handoff note.';
+      return;
+    }
+
+    let sev = 'ok'; const notes = [];
+    if (pg !== null) {
+      pin.style.display = 'block';
+      pin.style.left = `${Math.max(0, Math.min(100, (pg / 600) * 100))}%`;
+      if (pg < 180) { sev = 'danger'; notes.push(['danger', tr(['Low Total Serum B12', 'குறைந்த சீரம் B12']), `${pg.toFixed(0)} pg/mL (${pmol.toFixed(1)} pmol/L) — below NICE NG239 <180 pg/mL.`]); }
+      else if (pg <= 350) { if (sev !== 'danger') sev = 'warn'; notes.push(['warn', tr(['Indeterminate Grey Zone', 'இடைநிலை B12']), `${pg.toFixed(0)} pg/mL (${pmol.toFixed(1)} pmol/L) — consider Active B12 / MMA.`]); }
+      else notes.push(['ok', tr(['Total B12 >350 pg/mL', 'B12 இயல்பு (>350)']), `${pg.toFixed(0)} pg/mL (${pmol.toFixed(1)} pmol/L) — deficiency unlikely unless N₂O/functional.`]);
+    } else pin.style.display = 'none';
+
+    if (!isNaN(holo)) {
+      if (holo < 25) { sev = 'danger'; notes.push(['danger', 'Active B12 Low', `${holo} pmol/L (<25 confirms deficiency).`]); }
+      else if (holo <= 70) { if (sev !== 'danger') sev = 'warn'; notes.push(['warn', 'Active B12 Grey Zone', `${holo} pmol/L (25–70 pmol/L).`]); }
+      else notes.push(['ok', 'Active B12 Adequate', `${holo} pmol/L (>70 pmol/L).`]);
+    }
+    if (!isNaN(mma)) {
+      if (mma > 300) {
+        if (renal) { if (sev !== 'danger') sev = 'warn'; notes.push(['warn', 'Elevated MMA (Renal Note)', `${mma} nmol/L — may be falsely high with ↑ creatinine.`]); }
+        else { sev = 'danger'; notes.push(['danger', 'Functional Deficiency (↑ MMA)', `${mma} nmol/L (>300 nmol/L).`]); }
+      } else notes.push(['ok', 'MMA Normal', `${mma} nmol/L.`]);
+    }
+    if (!isNaN(hcy)) {
+      if (hcy > 14) { if (sev === 'ok') sev = 'warn'; notes.push(['warn', 'Elevated Homocysteine', `${hcy} µmol/L — check both B12 & folate before treating.`]); }
+      else notes.push(['ok', 'Homocysteine Normal', `${hcy} µmol/L.`]);
+    }
+    if (n2o) { sev = 'danger'; notes.push(['danger', 'N₂O Exposure Alert', 'Total B12 may read FALSELY NORMAL. Request Homocysteine & urgent neuro exam.']); }
+    if (!isNaN(mcv) && mcv > 100) { if (sev === 'ok') sev = 'warn'; notes.push(['warn', 'Macrocytosis (MCV >100)', `MCV ${mcv} fL — check B12/folate, smear, alcohol, thyroid.`]); }
+    const hbCut = sex === 'm' ? 13 : sex === 'p' ? 11 : 12;
+    if (!isNaN(hb) && hb < hbCut) {
+      if (sev === 'ok') sev = 'warn';
+      notes.push(['danger', 'Anemia (WHO Threshold)', `Hb ${hb} g/dL (cutoff <${hbCut}). Watch Serum K⁺ if starting intensive B12.${!isNaN(mcv) && mcv <= 100 ? ' Also rule out iron deficiency.' : ''}`]);
+    }
+
+    badge.className = `badge badge-${sev}`;
+    badge.textContent = sev === 'danger' ? 'Action / Low' : sev === 'warn' ? 'Follow-Up' : 'Normal';
+    out.innerHTML = notes.map(n => `<div class="note ${n[0]}"><strong>${n[1]}</strong><span>${n[2]}</span></div>`).join('');
+
+    const parts = [];
+    if (pg !== null) parts.push(`B12: ${pg.toFixed(0)} pg/mL (${pmol.toFixed(1)} pmol/L)`);
+    if (!isNaN(holo)) parts.push(`HoloTC: ${holo} pmol/L`);
+    if (!isNaN(mma)) parts.push(`MMA: ${mma} nmol/L`);
+    if (!isNaN(hcy)) parts.push(`Hcy: ${hcy} umol/L`);
+    if (!isNaN(mcv)) parts.push(`MCV: ${mcv} fL`);
+    if (!isNaN(hb)) parts.push(`Hb: ${hb} g/dL`);
+    sbar.value = `S: B12 Lab Review (${sev.toUpperCase()})\nB: ${n2o ? 'N2O suspected. ' : ''}${renal ? 'Renal impairment. ' : ''}Review diet/Metformin/PPI.\nA: ${parts.join(' | ')}\nR: ${sev === 'danger' ? 'Physician review for B12 therapy. Check folate & K+; IM only (no folic acid alone).' : sev === 'warn' ? 'Consider HoloTC/MMA & symptom check.' : 'Routine monitoring.'}`;
+    if (notify) toast('Updated');
+  }
+  document.getElementById('btnRunLab').addEventListener('click', () => runLab(true));
+  document.getElementById('btnClearLab').addEventListener('click', () => {
+    ['inB12','inHolo','inMMA','inHcy','inMCV','inHb'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('chkRenal').checked = false; document.getElementById('chkN2O').checked = false;
+    updHint(); runLab(false);
+  });
+  document.getElementById('btnSample').addEventListener('click', () => {
+    document.getElementById('inUnit').value = 'pg'; document.getElementById('inB12').value = '162';
+    document.getElementById('inHolo').value = '21'; document.getElementById('inMMA').value = '410';
+    document.getElementById('inHcy').value = '24'; document.getElementById('inMCV').value = '106';
+    document.getElementById('inHb').value = '9.4'; document.getElementById('inSex').value = 'm';
+    updHint(); runLab(true);
+  });
+  document.getElementById('btnCopySbar').addEventListener('click', () => copyText(document.getElementById('sbarOut').value));
+  document.getElementById('btnShareSbar').addEventListener('click', () => shareText('CobaCare B12 SBAR', document.getElementById('sbarOut').value));
+
+  // ---------------- TRIAGE & IM ----------------
+  document.querySelectorAll('[data-ctab]').forEach(b => b.addEventListener('click', () => {
+    const t = b.getAttribute('data-ctab');
+    document.querySelectorAll('[data-ctab]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('ctab-neuro').style.display = t === 'neuro' ? 'block' : 'none';
+    document.getElementById('ctab-im').style.display = t === 'im' ? 'block' : 'none';
+  }));
+
+  const NEURO = [
+    { id: 'r1', w: 4, rf: true, l: ['Romberg positive / Sensory ataxia', 'ரோம்பர்க் பாசிட்டிவ் / தள்ளாட்டம்'], s: ['Dorsal column balance loss', 'சமநிலை இழப்பு'] },
+    { id: 'r2', w: 4, rf: true, l: ['Babinski positive / Spasticity', 'பாபின்ஸ்கி பாசிட்டிவ் / இறுக்கம்'], s: ['Lateral column (UMN) sign', 'முதுகுத் தண்டு அறிகுறி'] },
+    { id: 'r3', w: 3, rf: true, l: ['Vibration / position loss', 'அதிர்வு உணர்ச்சி இழப்பு'], s: ['128 Hz tuning fork loss', 'கால் விரல் உணர்ச்சி குறைவு'] },
+    { id: 'r4', w: 4, rf: true, l: ['Optic / blurred vision', 'பார்வை மங்குதல்'], s: ['Urgent escalation', 'அவசர மதிப்பீடு'] },
+    { id: 'r5', w: 3, rf: true, l: ['Confusion / memory loss / psychosis', 'குழப்பம் / நினைவாற்றல் இழப்பு'], s: ['Reversible B12 dementia screen', 'முதியோரில் B12 சோதனை'] },
+    { id: 's1', w: 2, rf: false, l: ['Numbness / tingling hands & feet', 'கை, கால் மரத்துப்போதல்'], s: ['Stocking-glove paresthesia', 'கூச்ச உணர்வு'] },
+    { id: 's2', w: 2, rf: false, l: ['Absent Achilles (ankle) reflex', 'கணுக்கால் ரிஃப்ளெக்ஸ் இன்மை'], s: ['Classic with UMN in SCD', 'நரம்பு பாதிப்பு'] },
+    { id: 's3', w: 2, rf: false, l: ['Pallor, fatigue, dyspnea', 'சோர்வு, வெளிறுதல், மூச்சுத்திணறல்'], s: ['Anemia signs', 'இரத்த சோகை'] },
+    { id: 's4', w: 1, rf: false, l: ['Glossitis / sore red tongue', 'நாக்கு சிவப்பு / வாய் புண்'], s: ['Megaloblastic sign', 'வாய் அறிகுறி'] },
+    { id: 'k1', w: 1, rf: false, l: ['Strict vegetarian / low dairy', 'கடுமையான சைவ உணவு'], s: ['Common India cause', 'இந்தியாவில் பொதுவானது'] },
+    { id: 'k2', w: 2, rf: false, l: ['Metformin ≥6–12 months', 'மெட்ஃபார்மின் நீண்டகாலம்'], s: ['Annual B12 check', 'ஆண்டுக்கு ஒருமுறை'] },
+    { id: 'k3', w: 1, rf: false, l: ['Long-term PPI / H2 blocker', 'நீண்டகால அசிடிட்டி மருந்து'], s: ['Reduced acid release', 'உறிஞ்சுதல் குறைவு'] },
+    { id: 'k4', w: 3, rf: false, l: ['Gastrectomy / Ileal / Crohn\'s', 'வயிறு / குடல் அறுவை'], s: ['Malabsorption risk', 'ஊசி தேவைப்படலாம்'] },
+    { id: 'k5', w: 4, rf: true, l: ['Nitrous Oxide (N₂O) exposure', 'N₂O வாயு பயன்பாடு'], s: ['Acute SCD risk', 'Homocysteine பார்'] },
+  ];
+  function renderNeuro() {
+    const box = document.getElementById('neuroList');
+    box.innerHTML = NEURO.map(i => `
+      <label class="chk ${i.rf ? 'rf' : ''} ${neuroState[i.id] ? 'on' : ''}">
+        <input type="checkbox" data-n="${i.id}" ${neuroState[i.id] ? 'checked' : ''} />
+        <div class="chk-b"><strong><span>${tr(i.l)}</span><span class="badge ${i.rf ? 'badge-danger' : 'badge-muted'}">+${i.w}</span></strong><span>${tr(i.s)}</span></div>
+      </label>`).join('');
+    box.querySelectorAll('[data-n]').forEach(c => c.addEventListener('change', e => {
+      neuroState[e.target.getAttribute('data-n')] = e.target.checked;
+      e.target.closest('.chk').classList.toggle('on', e.target.checked);
+      updateTriage();
+    }));
+  }
+  function updateTriage() {
+    let sc = 0, rf = 0;
+    NEURO.forEach(i => { if (neuroState[i.id]) { sc += i.w; if (i.rf) rf++; } });
+    document.getElementById('tScore').textContent = sc;
+    const b = document.getElementById('tBadge'), a = document.getElementById('tAdvice');
+    if (rf > 0 || sc >= 8) { b.className = 'badge badge-danger'; b.textContent = 'HIGH ALERT'; a.className = 'note danger'; a.innerHTML = `<strong>${tr(['Urgent Physician Review', 'அவசர மருத்துவர் மதிப்பீடு'])}</strong><span>${tr(['Suspected SCD/red flag. Order urgent CBC, B12, Folate, K⁺ (+ Hcy if N₂O).', 'உடனே மருத்துவருக்கு தகவல் தெரிவிக்கவும்.'])}</span>`; }
+    else if (sc >= 3) { b.className = 'badge badge-warn'; b.textContent = 'Moderate'; a.className = 'note warn'; a.innerHTML = `<strong>${tr(['Routine B12 Workup', 'B12 பரிசோதனை பரிந்துரை'])}</strong><span>${tr(['Order Total Serum B12, CBC (MCV), review drugs & diet.', 'B12, CBC மற்றும் மருந்து வரலாறை பார்.'])}</span>`; }
+    else { b.className = 'badge badge-ok'; b.textContent = 'Low'; a.className = 'note ok'; a.innerHTML = `<strong>${tr(['Routine Monitoring', 'சாதாரண கண்காணிப்பு'])}</strong><span>${tr(['No red flags selected. Reinforce dietary B12 sources.', 'அவசர அறிகுறிகள் இல்லை.'])}</span>`; }
+  }
+  document.getElementById('btnResetTriage').addEventListener('click', () => { Object.keys(neuroState).forEach(k => delete neuroState[k]); renderNeuro(); updateTriage(); });
+  document.getElementById('btnShareTriage').addEventListener('click', () => {
+    const ls = NEURO.filter(i => neuroState[i.id]).map(i => `- ${i.l[0]} (+${i.w})`).join('\n') || '- None';
+    shareText('B12 Triage Summary', `Score: ${document.getElementById('tScore').textContent} (${document.getElementById('tBadge').textContent})\n${ls}`);
+  });
+
+  const IM = [
+    ['Confirm order, form (hydroxo vs cyano) & dose', 'மருத்துவர் ஆணை, வகை & அளவு உறுதி'],
+    ['Baseline labs drawn (B12, CBC, Folate, K⁺)', 'அடிப்படை பரிசோதனை (B12, CBC, K⁺)'],
+    ['Check cobalt allergy & keep adrenaline ready', 'ஒவ்வாமை சரிபார் · அட்ரினலின் தயார்'],
+    ['Confirm Folic Acid NOT given alone', 'ஃபோலிக் அமிலம் மட்டும் தரவில்லை என உறுதி'],
+    ['Deep IM ONLY — NEVER IV bolus', 'ஆழமான IM மட்டும் — IV வேண்டாம்'],
+    ['Observe 15–30 min post-first injection', 'ஊசிக்குப் பின் 15–30 நிமிடம் கண்காணி'],
+    ['Severe anemia: monitor K⁺ Days 1–3', 'தீவிர இரத்த சோகை: K⁺ கண்காணி'],
+    ['Document site & next dose date for patient', 'அடுத்த ஊசி தேதியை நோயாளிக்கு சொல்'],
+  ];
+  function renderIm() {
+    const done = IM.filter((_, idx) => imState[idx]).length;
+    document.getElementById('imCnt').textContent = `${done} / ${IM.length} completed`;
+    document.getElementById('imFill').style.width = `${(done / IM.length) * 100}%`;
+    const box = document.getElementById('imList');
+    box.innerHTML = IM.map((it, i) => `
+      <label class="chk ${imState[i] ? 'on' : ''}">
+        <input type="checkbox" data-i="${i}" ${imState[i] ? 'checked' : ''} />
+        <div class="chk-b"><strong style="font-weight:600;">${tr(it)}</strong></div>
+      </label>`).join('');
+    box.querySelectorAll('[data-i]').forEach(c => c.addEventListener('change', e => {
+      imState[e.target.getAttribute('data-i')] = e.target.checked; renderIm();
+    }));
+  }
+  document.getElementById('btnResetIm').addEventListener('click', () => { Object.keys(imState).forEach(k => delete imState[k]); renderIm(); });
+
+  // ---------------- DIET PLANNER ----------------
+  const FOODS = [
+    { id: 'f1', cat: 'veg', en: "Cow's Milk (whole)", ta: 'பசும்பால்', srv: '200 mL', b12: 0.90, src: 'USDA' },
+    { id: 'f2', cat: 'veg', en: 'Buffalo Milk', ta: 'எருமைப்பால்', srv: '200 mL', b12: 0.72, src: 'USDA' },
+    { id: 'f3', cat: 'veg', en: 'Curd (plain yogurt)', ta: 'தயிர்', srv: '100 g', b12: 0.37, src: 'USDA' },
+    { id: 'f4', cat: 'veg', en: 'Buttermilk', ta: 'மோர்', srv: '200 mL', b12: 0.44, src: 'USDA' },
+    { id: 'f5', cat: 'veg', en: 'Paneer (Estimate)', ta: 'பனீர் (மதிப்பீடு)', srv: '100 g', b12: 0.60, src: 'Est. 0.43–0.85' },
+    { id: 'f6', cat: 'veg', en: 'Cheese / Mozzarella', ta: 'பாலாடைக்கட்டி', srv: '30 g', b12: 0.68, src: 'USDA' },
+    { id: 'f7', cat: 'veg', en: 'Fortified Plant Milk', ta: 'செறியூட்டப்பட்ட பால்', srv: '200 mL', b12: 1.20, src: 'Check FSSAI label' },
+    { id: 'f8', cat: 'egg', en: 'Egg (boiled, whole)', ta: 'முட்டை', srv: '1 egg (50g)', b12: 0.56, src: 'USDA' },
+    { id: 'f9', cat: 'nonveg', en: 'Sardine (Mathi)', ta: 'மத்தி மீன்', srv: '50 g', b12: 4.45, src: 'USDA' },
+    { id: 'f10', cat: 'nonveg', en: 'Mackerel (Ayala)', ta: 'அயிலை மீன்', srv: '50 g', b12: 4.35, src: 'USDA (8.7–19/100g)' },
+    { id: 'f11', cat: 'nonveg', en: 'Goat / Mutton', ta: 'ஆட்டிறைச்சி', srv: '50 g', b12: 0.60, src: 'USDA' },
+    { id: 'f12', cat: 'nonveg', en: 'Chicken Breast', ta: 'கோழி இறைச்சி', srv: '100 g', b12: 0.34, src: 'USDA' },
+    { id: 'f13', cat: 'nonveg', en: 'Chicken Liver', ta: 'கோழி ஈரல்', srv: '50 g', b12: 8.40, src: '⚠ Avoid in preg' },
+    { id: 'f14', cat: 'myth', en: 'Ghee (0 µg myth)', ta: 'நெய் (B12 இல்லை)', srv: '1 tbsp', b12: 0.00, src: 'Clarified fat' },
+    { id: 'f15', cat: 'myth', en: 'Rice, Dal, Greens, Fruit', ta: 'சாதம், பருப்பு, கீரை', srv: '1 plate', b12: 0.00, src: 'No natural B12' },
+  ];
+  function renderFoods() {
+    const list = FOODS.filter(f => dietCat === 'all' || f.cat === dietCat);
+    const box = document.getElementById('foodList');
+    box.innerHTML = list.map(f => {
+      const q = dietQty[f.id] || 0;
+      return `<div class="food-item">
+        <div class="food-info"><strong>${lang === 'ta' ? f.ta : f.en}</strong><div class="meta">${lang === 'ta' ? f.en : f.ta} · ${f.srv} · ${f.src}</div></div>
+        <div class="food-val"><strong class="mono">${f.b12.toFixed(2)} µg</strong><span>${f.srv}</span></div>
+        <div class="stepper"><button class="step-btn" data-f="${f.id}" data-d="-1">−</button><span class="step-q mono">${q}</span><button class="step-btn" data-f="${f.id}" data-d="1">+</button></div>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('.step-btn').forEach(b => b.addEventListener('click', () => {
+      const id = b.getAttribute('data-f'), d = parseInt(b.getAttribute('data-d'), 10);
+      dietQty[id] = Math.max(0, (dietQty[id] || 0) + d);
+      renderFoods(); updateDiet();
+    }));
+  }
+  document.querySelectorAll('#dietTabs .seg-tab').forEach(b => b.addEventListener('click', () => {
+    dietCat = b.getAttribute('data-cat');
+    document.querySelectorAll('#dietTabs .seg-tab').forEach(x => x.classList.toggle('active', x === b));
+    renderFoods();
+  }));
+  function updateDiet() {
+    const target = parseFloat(document.getElementById('rdaSel').value);
+    let tot = 0; FOODS.forEach(f => { tot += (dietQty[f.id] || 0) * f.b12; });
+    const pct = Math.min(100, (tot / target) * 100);
+    document.getElementById('dTotal').textContent = `${tot.toFixed(2)} µg`;
+    document.getElementById('dTarget').textContent = `of ${target.toFixed(2)} µg/day (${Math.round((tot / target) * 100)}%)`;
+    const fill = document.getElementById('dFill');
+    fill.style.width = `${pct}%`; fill.style.background = tot >= target ? 'var(--ok)' : tot >= target * 0.5 ? 'var(--warn)' : 'var(--danger)';
+    const st = document.getElementById('dStatus');
+    st.style.color = tot >= target ? 'var(--ok)' : 'var(--warn)';
+    st.textContent = tot >= target ? (lang === 'ta' ? 'இலக்கு பூர்த்தி!' : 'Meets ICMR-NIN RDA!') : `${lang === 'ta' ? 'குறைவு:' : 'Gap:'} ${(target - tot).toFixed(2)} µg/day`;
+  }
+  document.getElementById('rdaSel').addEventListener('change', updateDiet);
+  document.getElementById('btnResetDiet').addEventListener('click', () => { Object.keys(dietQty).forEach(k => delete dietQty[k]); renderFoods(); updateDiet(); });
+
+  // ---------------- PROTOCOLS ----------------
+  const P = {
+    hydroxo: `<div class="note info"><strong>Hydroxocobalamin IM (NICE / Medsafe)</strong><span>Preferred long-retention injectable. Deep IM only.</span></div><div class="tbl-wrap"><table><thead><tr><th>Indication</th><th>Loading</th><th>Maintenance</th></tr></thead><tbody><tr><td>No neuro signs</td><td class="mono">1,000 µg alt days × 2 wk</td><td class="mono">1,000 µg q2–3 mo</td></tr><tr><td>With neuro (SCD)</td><td class="mono">1,000 µg alt days until plateau</td><td class="mono">1,000 µg q2 mo</td></tr></tbody></table></div>`,
+    cyano: `<div class="note info"><strong>Cyanocobalamin IM (CIMS India / StatPearls)</strong><span>Deep IM or SC. <b>Never IV bolus.</b></span></div><div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Loading</th><th>Maintenance</th></tr></thead><tbody><tr><td>CIMS India</td><td class="mono">250–1,000 µg alt days × 1–2 wk</td><td class="mono">1,000 µg monthly</td></tr><tr><td>StatPearls (PA)</td><td class="mono">100 µg daily × 6–7d → taper</td><td class="mono">100 µg monthly lifelong</td></tr></tbody></table></div>`,
+    oral: `<div class="note warn"><strong>Oral Cyanocobalamin</strong><span>~1–2% passive absorption. Not for severe neuro signs (SCD) or poor adherence.</span></div><div class="tbl-wrap"><table><thead><tr><th>Use</th><th>Typical Dose</th></tr></thead><tbody><tr><td>Veg prevention</td><td class="mono">50–150 µg/day</td></tr><tr><td>Dietary deficiency</td><td class="mono">1,000–2,000 µg/day (MD guided)</td></tr></tbody></table></div>`,
+  };
+  function renderProto() { document.getElementById('protoBody').innerHTML = P[pTab]; }
+  document.querySelectorAll('#protoTabs .seg-tab').forEach(b => b.addEventListener('click', () => {
+    pTab = b.getAttribute('data-pt');
+    document.querySelectorAll('#protoTabs .seg-tab').forEach(x => x.classList.toggle('active', x === b));
+    renderProto();
+  }));
+  function renderTl() {
+    const s = [
+      ['Day 1–3', ['Potassium Watch', 'K⁺ கண்காணிப்பு'], ['Check K⁺ in severe megaloblastic anemia.', 'K⁺ குறையாமல் கண்காணி.']],
+      ['Day 5–7', ['Reticulocyte Peak', 'ரெட்டிகுலோசைட்'], ['Marrow recovery proof.', 'இரத்த உருவாக்க அறிகுறி.']],
+      ['Wk 4–8', ['Hb Normalizes', 'Hb இயல்பு'], ['Repeat CBC; check iron if slow.', 'முன்னேற்றம் குறைந்தால் இரும்புச்சத்து பார்.']],
+      ['Mo 3–12', ['Neuro Recovery', 'நரம்பியல் மீட்பு'], ['Gradual improvement in tingling/balance.', 'படிப்படியாக மேம்படும்.']],
+    ];
+    document.getElementById('tlBox').innerHTML = s.map(x => `<div class="tl-item"><div class="tl-t mono">${x[0]}</div><div class="tl-b"><strong>${tr(x[1])}</strong><span>${tr(x[2])}</span></div></div>`).join('');
+  }
+
+  // ---------------- DRUGS ----------------
+  const DRUGS = [
+    { n: 'Metformin', b: 'danger', t: 'High', m: ['Blocks Ca²⁺-dependent ileal B12–IF uptake.', 'குடல் B12 உறிஞ்சுதலைத் தடுக்கும்.'], a: 'Annual B12 check in long-term use.' },
+    { n: 'PPIs (Pantoprazole, Omeprazole)', b: 'warn', t: 'Mod-High', m: ['Less gastric acid to release food B12.', 'உணவு B12 பிரிதலைக் குறைக்கும்.'], a: 'Review chronic use; extra risk + Metformin.' },
+    { n: 'Nitrous Oxide (N₂O)', b: 'danger', t: 'Critical', m: ['Rapidly inactivates B12 → acute SCD.', 'B12-ஐ செயலிழக்கச் செய்யும்.'], a: 'Normal B12 can lie — check Homocysteine!' },
+    { n: 'Folic Acid Alone', b: 'danger', t: 'Masking', m: ['Fixes RBCs while nerve damage worsens.', 'நரம்பு சேதத்தை மறைத்து அதிகரிக்கும்.'], a: 'Rule out B12 before starting folate.' },
+    { n: 'H2 Blockers (Famotidine)', b: 'warn', t: 'Moderate', m: ['Lowers acid for dietary B12 release.', 'இரைப்பை அமிலத்தைக் குறைக்கும்.'], a: 'Monitor long-term daily users.' },
+    { n: 'Colchicine / Neomycin', b: 'info', t: 'Monitor', m: ['Impaired ileal absorption.', 'சிறுகுடல் உறிஞ்சுதல் பாதிப்பு.'], a: 'Periodic B12 follow-up.' },
+  ];
+  function renderDrugs() {
+    const q = (document.getElementById('drugQ').value || '').toLowerCase();
+    document.getElementById('drugBox').innerHTML = DRUGS.filter(d => d.n.toLowerCase().includes(q) || d.m[0].toLowerCase().includes(q)).map(d =>
+      `<div class="card" style="padding:13px 14px;margin-bottom:9px;"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;"><strong style="font-size:14px;">${d.n}</strong><span class="badge badge-${d.b}">${d.t}</span></div><div style="font-size:12.5px;color:var(--muted);">${tr(d.m)}</div><div style="font-size:12px;font-weight:700;margin-top:6px;color:var(--primary-ink);">${d.a}</div></div>`
+    ).join('');
+  }
+  document.getElementById('drugQ').addEventListener('input', renderDrugs);
+
+  // ---------------- PATIENT HANDOUT ----------------
+  function renderHandout() {
+    const e = lang === 'en' || lang === 'both', ta = lang === 'ta' || lang === 'both';
+    const pair = (a, b) => `${e ? a : ''}${e && ta ? ' — ' : ''}${ta ? `<span class="ta">${b}</span>` : ''}`;
+    document.getElementById('handoutBox').innerHTML = `
+      <div class="hp-head">
+        <div><div style="font-size:10px;font-weight:800;color:#0D736B;letter-spacing:.08em;">COBACARE B12 · PATIENT SHEET</div><h2 style="font-size:19px;margin-top:2px;">${pair('Understanding Vitamin B12', 'வைட்டமின் B12 வழிகாட்டி')}</h2></div>
+        <div style="font-size:11px;color:#475569;">Adult: <b>2.2 µg/d</b> · Preg: <b>2.45</b> · Lact: <b>3.2</b></div>
+      </div>
+      <div class="hp-grid">
+        <div class="hp-box"><h4>${pair('Symptoms', 'அறிகுறிகள்')}</h4><ul><li>${pair('Tiredness, dizziness', 'சோர்வு, தலைச்சுற்றல்')}</li><li>${pair('Tingling / numbness in hands & feet', 'கை கால் மரத்துப்போதல்')}</li><li>${pair('Sore red tongue / mouth ulcers', 'நாக்கு எரிச்சல் / வாய் புண்')}</li><li>${pair('Balance issues / memory loss', 'நடையில் தள்ளாட்டம் / மறதி')}</li></ul></div>
+        <div class="hp-box"><h4>${pair('Best Foods', 'சிறந்த உணவுகள்')}</h4><ul><li>${pair('Milk, curd, paneer, cheese', 'பால், தயிர், பனீர், சீஸ்')}</li><li>${pair('1–2 boiled eggs daily', 'தினமும் 1–2 முட்டை')}</li><li>${pair('Mathi / Ayala fish, mutton', 'மத்தி, அயிலை மீன், ஆட்டிறைச்சி')}</li><li>${pair('Ghee, rice, dal have 0 B12', 'நெய், சாதம், பருப்பில் B12 இல்லை')}</li></ul></div>
+        <div class="hp-box"><h4>${pair('Safety Notes', 'பாதுகாப்பு குறிப்பு')}</h4><ul><li>${pair('Tell doctor about Metformin / PPI', 'மெட்ஃபார்மின் / அசிடிட்டி மாத்திரை சொல்')}</li><li>${pair('Do not stop prescribed B12 injections', 'மருத்துவர் ஆணையின்றி ஊசி நிறுத்த வேண்டாம்')}</li><li>${pair('Avoid liver in pregnancy', 'கர்ப்ப காலத்தில் ஈரல் தவிர்க்கவும்')}</li></ul></div>
+        <div class="hp-box" style="background:#FEF2F2;border-color:#FECACA;"><h4 style="color:#B91C1C;">${pair('Urgent Care', 'அவசர மருத்துவமனை')}</h4><ul><li>${pair('Sudden walking trouble / falls', 'நடக்க முடியாமை / தடுமாற்றம்')}</li><li>${pair('Chest pain or severe breathlessness', 'நெஞ்சு வலி / மூச்சுத் திணறல்')}</li><li>${pair('Rash or swelling after injection', 'ஊசிக்குப் பின் அரிப்பு / வீக்கம்')}</li></ul></div>
+      </div>
+      <div class="hp-lines">
+        <div><b>${pair('Patient Name', 'பெயர்')}:</b><div class="hline"></div></div>
+        <div><b>${pair('B12 Level', 'B12 அளவு')}:</b><div class="hline"></div></div>
+        <div><b>${pair('Next Dose Date', 'அடுத்த ஊசி தேதி')}:</b><div class="hline"></div></div>
+        <div><b>${pair('Hospital Contact', 'மருத்துவமனை எண்')}:</b><div class="hline"></div></div>
+      </div>`;
+  }
+  document.getElementById('btnPrint').addEventListener('click', () => {
+    if (window.AndroidBridge && window.AndroidBridge.printPage) { window.AndroidBridge.printPage(); }
+    else window.print();
+  });
+
+  // ---------------- AD CALC ----------------
+  function updAds() {
+    const mau = +document.getElementById('rMau').value, pv = +document.getElementById('rPv').value;
+    const cpm = +document.getElementById('rCpm').value, sp = +document.getElementById('rSp').value;
+    const imp = mau * pv, disp = Math.round((imp * 0.75 / 1000) * cpm), tot = disp + sp * 15000;
+    document.getElementById('vMau').textContent = mau.toLocaleString('en-IN');
+    document.getElementById('vPv').textContent = pv;
+    document.getElementById('vCpm').textContent = `₹${cpm}`;
+    document.getElementById('vSp').textContent = sp;
+    document.getElementById('outImp').textContent = imp.toLocaleString('en-IN');
+    document.getElementById('outDisp').textContent = `₹${disp.toLocaleString('en-IN')}`;
+    document.getElementById('outTot').textContent = `₹${tot.toLocaleString('en-IN')}`;
+    document.getElementById('outYr').textContent = `≈ ₹${(tot * 12).toLocaleString('en-IN')} / year`;
+  }
+  ['rMau','rPv','rCpm','rSp'].forEach(i => document.getElementById(i).addEventListener('input', updAds));
+  document.getElementById('adToggle').addEventListener('change', e => {
+    document.querySelectorAll('.ad-managed').forEach(x => x.classList.toggle('hidden-ads', !e.target.checked));
+  });
+
+  applyLang();
+  updAds();
+})();
+</script>
+</body>
+</html>

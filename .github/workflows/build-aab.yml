@@ -1,0 +1,104 @@
+name: Build Play Store AAB
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build Android App Bundle (.aab) via aapt2 + d8 + bundletool
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT="$SDK/build-tools/$(ls "$SDK/build-tools" | sort -V | tail -n 1)"
+          PLAT="$SDK/platforms/android-35/android.jar"
+          if [ ! -f "$PLAT" ]; then
+            PLAT="$SDK/platforms/$(ls "$SDK/platforms" | sort -V | tail -n 1)/android.jar"
+          fi
+          echo "Using build-tools: $BT"
+          echo "Using platform: $PLAT"
+
+          mkdir -p build_aab/{res,gen,classes,dex,base}
+
+          # Download official bundletool jar
+          curl -fsSL -o build_aab/bundletool.jar \
+            "https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar"
+
+          # 1. Compile resources
+          "$BT/aapt2" compile --dir app/src/main/res -o build_aab/res/res.zip
+
+          # 2. Link resources in PROTO format for App Bundle
+          "$BT/aapt2" link \
+            --proto-format \
+            -o build_aab/base.apk \
+            -I "$PLAT" \
+            --manifest app/src/main/AndroidManifest.xml \
+            -A app/src/main/assets \
+            --java build_aab/gen \
+            --auto-add-overlay \
+            build_aab/res/res.zip
+
+          # 3. Compile Java sources
+          javac -source 8 -target 8 -bootclasspath "$PLAT" -classpath "$PLAT" \
+            -d build_aab/classes \
+            $(find app/src/main/java build_aab/gen -name '*.java')
+
+          # 4. DEX bytecode
+          "$BT/d8" --release --min-api 24 --lib "$PLAT" \
+            --output build_aab/dex \
+            $(find build_aab/classes -name '*.class')
+
+          # 5. Arrange bundle base module structure
+          unzip -q build_aab/base.apk -d build_aab/base
+          mkdir -p build_aab/base/manifest build_aab/base/dex
+          mv build_aab/base/AndroidManifest.xml build_aab/base/manifest/AndroidManifest.xml
+          cp build_aab/dex/classes.dex build_aab/base/dex/classes.dex
+          (cd build_aab/base && zip -qr ../base.zip .)
+
+          # 6. Build .aab bundle
+          java -jar build_aab/bundletool.jar build-bundle \
+            --modules=build_aab/base.zip \
+            --output=build_aab/CobaCare-B12-v1.0.1.aab
+
+          # 7. Sign upload bundle (uses repo secrets if configured, else generates upload keystore)
+          if [ -n "${{ secrets.UPLOAD_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.UPLOAD_KEYSTORE_BASE64 }}" | base64 -d > build_aab/upload.jks
+            KS_PASS="${{ secrets.UPLOAD_KEYSTORE_PASS }}"
+            KS_ALIAS="${{ secrets.UPLOAD_KEY_ALIAS }}"
+          else
+            KS_PASS="cobacare2027"
+            KS_ALIAS="cobacare"
+            keytool -genkeypair -noprompt \
+              -keystore build_aab/upload.jks \
+              -alias "$KS_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KS_PASS" -keypass "$KS_PASS" \
+              -dname "CN=CobaCare B12, OU=Clinical Reference, O=CobaCare India, C=IN"
+          fi
+
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+            -keystore build_aab/upload.jks \
+            -storepass "$KS_PASS" -keypass "$KS_PASS" \
+            build_aab/CobaCare-B12-v1.0.1.aab "$KS_ALIAS"
+
+          java -jar build_aab/bundletool.jar validate --bundle=build_aab/CobaCare-B12-v1.0.1.aab
+          ls -lh build_aab/CobaCare-B12-v1.0.1.aab
+
+      - name: Upload Play Store AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CobaCare-B12-PlayStore-AAB
+          path: build_aab/CobaCare-B12-v1.0.1.aab
